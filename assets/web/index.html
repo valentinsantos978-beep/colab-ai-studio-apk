@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colab AI Studio</title>
+<style>
+:root{--primary:#6750A4;--on-primary:#fff;--surface:#FEF7FF;--surface-mid:#F3EDF7;
+      --outline:#79747E;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--surface);color:#1D1B20;
+     display:flex;flex-direction:column;height:100vh}
+header{height:56px;display:flex;align-items:center;padding:0 16px;
+       background:var(--surface-mid);border-bottom:1px solid var(--outline)}
+header h1{font-size:18px;font-weight:500}
+main{flex:1;display:flex;flex-direction:column;padding:12px;gap:8px;overflow:hidden}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--primary);color:#fff}
+.msg.assistant{align-self:flex-start;background:var(--surface-mid)}
+.row{display:flex;gap:8px}
+input{flex:1;padding:10px;border:1px solid var(--outline);border-radius:var(--r);font-size:14px}
+button{padding:10px 16px;border:none;border-radius:var(--r);background:var(--primary);
+       color:#fff;font-weight:500;cursor:pointer}
+button:disabled{opacity:.4}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap}
+.toolbar button{background:var(--surface-mid);color:#1D1B20;border:1px solid var(--outline);
+                font-size:12px;padding:6px 10px}
+.status{font-size:12px;color:var(--outline)}
+</style>
+</head>
+<body>
+<header><h1>🤖 Colab AI Studio</h1></header>
+<main>
+  <div id="log"><div class="msg assistant">Pronto. Escolha um GGUF ou use os botões.</div></div>
+  <div class="toolbar">
+    <button onclick="pickModel()">📦 Escolher GGUF</button>
+    <button onclick="execPrompt()">⚡ Executar</button>
+    <button onclick="searchPrompt()">🔍 Pesquisar</button>
+  </div>
+  <div class="status" id="status">Modelo: nenhum</div>
+  <div class="row">
+    <input id="input" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')send()">
+    <button id="sendBtn" onclick="send()">Enviar</button>
+  </div>
+</main>
+<script>
+let messages=[];
+window.__nativeReply = function(p){
+  document.getElementById('sendBtn').disabled=false;
+  if(p.error){ addMsg('assistant','❌ '+p.error); return; }
+  if(p.content){ addMsg('assistant',p.content); }
+  if(p.ok){ document.getElementById('status').textContent='Modelo: '+p.model; }
+  if(p.stdout!==undefined){ addMsg('assistant', p.stdout||p.stderr||'(sem saída)'); }
+};
+function addMsg(role,text){
+  const d=document.createElement('div');
+  d.className='msg '+role; d.textContent=text;
+  document.getElementById('log').appendChild(d);
+  document.getElementById('log').scrollTop=document.getElementById('log').scrollHeight;
+}
+function nativeSend(o){
+  window.location.href='kivy://message?data='+encodeURIComponent(JSON.stringify(o));
+}
+function send(){
+  const i=document.getElementById('input');
+  const t=i.value.trim(); if(!t) return;
+  i.value=''; addMsg('user',t);
+  document.getElementById('sendBtn').disabled=true;
+  messages.push({role:'user',content:t});
+  nativeSend({action:'chat', messages:messages});
+}
+function pickModel(){ nativeSend({action:'pick_model'}); }
+function execPrompt(){
+  const c=prompt('Comando (ls, cat, echo, pwd, uname, df, free):');
+  if(c) nativeSend({action:'exec', command:c});
+}
+function searchPrompt(){
+  const q=prompt('Pesquisar na web:');
+  if(q) window.open('https://duckduckgo.com/?q='+encodeURIComponent(q),'_blank');
+}
+</script>
+</body>
+</html>
