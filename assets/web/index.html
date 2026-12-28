@@ -2,83 +2,1673 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="metaTheme" content="#141018">
 <title>Colab AI Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700;8..144,900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--primary:#6750A4;--on-primary:#fff;--surface:#FEF7FF;--surface-mid:#F3EDF7;
-      --outline:#79747E;--r:12px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:var(--surface);color:#1D1B20;
-     display:flex;flex-direction:column;height:100vh}
-header{height:56px;display:flex;align-items:center;padding:0 16px;
-       background:var(--surface-mid);border-bottom:1px solid var(--outline)}
-header h1{font-size:18px;font-weight:500}
-main{flex:1;display:flex;flex-direction:column;padding:12px;gap:8px;overflow:hidden}
-#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;white-space:pre-wrap}
-.msg.user{align-self:flex-end;background:var(--primary);color:#fff}
-.msg.assistant{align-self:flex-start;background:var(--surface-mid)}
-.row{display:flex;gap:8px}
-input{flex:1;padding:10px;border:1px solid var(--outline);border-radius:var(--r);font-size:14px}
-button{padding:10px 16px;border:none;border-radius:var(--r);background:var(--primary);
-       color:#fff;font-weight:500;cursor:pointer}
-button:disabled{opacity:.4}
-.toolbar{display:flex;gap:6px;flex-wrap:wrap}
-.toolbar button{background:var(--surface-mid);color:#1D1B20;border:1px solid var(--outline);
-                font-size:12px;padding:6px 10px}
-.status{font-size:12px;color:var(--outline)}
+:root{
+  --primary:#d0bcff;--on-primary:#381e72;--primary-container:#4f378b;--on-primary-container:#eaddff;
+  --secondary-container:#4a4458;--on-secondary-container:#e8def8;--tertiary:#efb8c8;--tertiary-container:#633b48;
+  --surface:#141218;--surface-low:#1d1b20;--surface-mid:#26232b;--surface-high:#322f39;--surface-highest:#3b3844;
+  --on-surface:#e6e0e9;--on-surface-var:#cac4d0;--outline:#938f99;--outline-var:#49454f;
+  --error:#f2b8b5;--error-container:#8c1d18;--success:#7fd6a4;--ok:#a6e3b8;
+  --r-card:28px;--r-card-alt:12px 28px 12px 28px;--r-pill:999px;--r-chip:12px;
+  --nav-h:78px;--font:'Roboto Flex',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--surface);color:var(--on-surface);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:var(--font);color:var(--on-surface)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--surface-highest);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+svg.ic{width:22px;height:22px;flex:none;fill:currentColor}
+svg.ic.sm{width:17px;height:17px}svg.ic.lg{width:28px;height:28px}
+
+/* ---------- fundo geométrico expressivo ---------- */
+.bg-deco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg-deco .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.bg-deco .dots{position:absolute;inset:0;background-image:radial-gradient(var(--outline-var) 1px,transparent 1.4px);background-size:26px 26px;opacity:.16}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-24px) scale(1.12)}}
+.bg-deco .blob{animation:drift 14s ease-in-out infinite}
+
+/* ---------- app bar ---------- */
+header{position:relative;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px 6px}
+.logo{width:46px;height:46px;flex:none;border-radius:16px 6px 16px 6px;background:linear-gradient(135deg,var(--primary),var(--tertiary));display:flex;align-items:center;justify-content:center;color:var(--on-primary);box-shadow:0 6px 18px -6px var(--primary);position:relative;overflow:hidden}
+.logo .bars{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);display:flex;gap:2.5px;align-items:flex-end;height:9px}
+.logo .bars i{width:3px;border-radius:2px;background:var(--on-primary);opacity:.75}
+header h1{font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+header .sub{font-size:11.5px;color:var(--on-surface-var);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+.icon-btn{width:42px;height:42px;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;background:var(--surface-mid);color:var(--on-surface-var);transition:.2s;position:relative;overflow:hidden}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn:hover{color:var(--on-surface);background:var(--surface-high)}
+
+/* ---------- status strip (estilo OpenCode) ---------- */
+.statusbar{position:relative;z-index:5;margin:2px 16px 8px;background:var(--surface-low);border:1px solid var(--outline-var);border-radius:20px 8px 20px 8px;padding:8px 12px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;flex-wrap:wrap}
+.dotlive{width:9px;height:9px;border-radius:50%;background:var(--success);box-shadow:0 0 10px var(--success);flex:none}
+.dotlive.off{background:var(--outline)}
+.stchip{display:inline-flex;align-items:center;gap:5px;background:var(--surface-mid);padding:3px 9px;border-radius:var(--r-pill);white-space:nowrap}
+.stchip b{color:var(--primary);font-weight:700}
+.eq{display:none;align-items:flex-end;gap:2.5px;height:14px}
+.eq.on{display:inline-flex}
+.eq i{width:3.5px;border-radius:2px;background:var(--primary);animation:eqb .7s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.12s}.eq i:nth-child(3){animation-delay:.24s}.eq i:nth-child(4){animation-delay:.36s}.eq i:nth-child(5){animation-delay:.48s}
+@keyframes eqb{0%,100%{height:4px}50%{height:14px}}
+.rambar{display:inline-flex;gap:2px;align-items:center}
+.rambar i{width:5px;height:10px;border-radius:2px;background:var(--surface-highest)}
+.rambar i.f{background:linear-gradient(180deg,var(--primary),var(--tertiary))}
+.rambar i.f.hot{background:linear-gradient(180deg,#ffb59d,var(--error))}
+
+/* ---------- layout / views ---------- */
+main{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;max-width:1080px;width:100%;margin:0 auto}
+.view{display:none;flex:1;min-height:0;flex-direction:column;overflow-y:auto;padding:4px 16px 14px;animation:vin .28s cubic-bezier(.2,.9,.3,1.2)}
+.view.active{display:flex}
+@keyframes vin{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.view h2{font-size:22px;font-weight:900;letter-spacing:-.02em;margin:8px 0 2px}
+.view .hint{font-size:13px;color:var(--on-surface-var);margin-bottom:12px;line-height:1.45}
+.wrap{max-width:860px;width:100%;margin:0 auto}
+
+/* ---------- chat ---------- */
+#log{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:8px 2px 12px;scroll-behavior:smooth}
+.msg{max-width:88%;padding:12px 16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;animation:vin .25s ease}
+.msg.user{align-self:flex-end;background:var(--primary);color:var(--on-primary);border-radius:24px 24px 6px 24px;font-weight:500}
+.msg.assistant{align-self:flex-start;background:var(--surface-mid);border:1px solid var(--outline-var);border-radius:24px 24px 24px 6px}
+.msg.assistant .who{display:flex;align-items:center;gap:6px;font-size:11px;font-family:var(--mono);color:var(--primary);margin-bottom:5px;font-weight:700}
+.msg code,.msg pre{font-family:var(--mono)}
+.msg code{background:var(--surface-highest);padding:1px 6px;border-radius:6px;font-size:13px}
+.msg pre{background:#0b0b10;color:#d6deeb;padding:12px;border-radius:16px;overflow-x:auto;margin:8px 0;font-size:12.5px;border:1px solid var(--outline-var)}
+.msg a{color:var(--primary)}
+.msg b{font-weight:700}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--primary);vertical-align:-2px;animation:blink .8s steps(1) infinite;border-radius:2px}
+@keyframes blink{50%{opacity:0}}
+.welcome{align-self:stretch;background:linear-gradient(140deg,var(--primary-container),var(--surface-mid) 70%);border:1px solid var(--outline-var);border-radius:var(--r-card);padding:20px;animation:vin .4s ease}
+.welcome h3{font-size:20px;font-weight:900;margin-bottom:6px}
+.welcome p{font-size:13.5px;color:var(--on-surface-var);line-height:1.55}
+.welcome .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+@media(max-width:560px){.welcome .grid{grid-template-columns:1fr}}
+.qchip{display:flex;align-items:center;gap:9px;text-align:left;background:var(--surface-high);border:1px solid var(--outline-var);border-radius:18px 8px 18px 8px;padding:11px 13px;font-size:13px;font-weight:600;transition:.18s}
+.qchip:hover{transform:translateY(-1px);border-color:var(--primary)}
+.qchip:active{transform:scale(.98)}
+.qchip svg{color:var(--primary)}
+.qchip small{display:block;font-weight:400;color:var(--on-surface-var);font-size:11px}
+
+/* tool cards */
+.toolcard{align-self:flex-start;max-width:92%;width:560px;background:#101016;border:1px solid var(--outline-var);border-left:4px solid var(--primary);border-radius:16px 16px 16px 6px;overflow:hidden;font-family:var(--mono);animation:vin .25s ease}
+.toolcard.err{border-left-color:var(--error)}
+.toolcard.ok{border-left-color:var(--success)}
+.tc-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface-mid);font-size:12px;font-weight:700;cursor:pointer}
+.tc-head .tn{color:var(--primary)}
+.tc-head .st{margin-left:auto;font-size:10.5px;color:var(--on-surface-var)}
+.tc-body{display:none;padding:10px 12px;font-size:11.5px;line-height:1.55;color:#b9c4d6;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.toolcard.open .tc-body{display:block}
+.spin{width:14px;height:14px;border:2.5px solid var(--tertiary-container);border-top-color:var(--primary);border-radius:50%;animation:sp .7s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* input dock */
+.dock{padding:8px 2px 2px}
+.quickrow{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 9px;scrollbar-width:none}
+.quickrow::-webkit-scrollbar{display:none}
+.fchip{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:600;padding:8px 13px;border-radius:var(--r-chip);transition:.18s;border:1px solid transparent}
+.fchip:active{transform:scale(.94)}
+.fchip:hover{border-color:var(--primary)}
+.inputbar{display:flex;align-items:flex-end;gap:8px;background:var(--surface-mid);border:1.5px solid var(--outline-var);border-radius:28px;padding:7px 7px 7px 14px;transition:.2s}
+.inputbar:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.inputbar textarea{flex:1;background:none;border:none;outline:none;resize:none;font-size:15px;line-height:1.4;max-height:110px;padding:7px 0}
+.inputbar textarea::placeholder{color:var(--on-surface-var)}
+.sendfab{width:46px;height:46px;flex:none;border-radius:16px 16px 16px 6px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;transition:.25s cubic-bezier(.3,1.4,.5,1);box-shadow:0 4px 14px -4px var(--primary)}
+.sendfab:active{transform:scale(.88) rotate(-6deg)}
+.sendfab.stop{border-radius:var(--r-pill);background:var(--error-container);color:#fff}
+.inbtn{width:40px;height:40px;flex:none;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;color:var(--on-surface-var)}
+.inbtn:active{background:var(--surface-high)}
+
+/* ---------- cards genéricas ---------- */
+.card{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:var(--r-card);padding:18px;margin-bottom:14px}
+.card.alt{border-radius:var(--r-card-alt)}
+.card h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.card h3 svg{color:var(--primary)}
+.card .desc{font-size:12.5px;color:var(--on-surface-var);line-height:1.5;margin-bottom:12px}
+.dropzone{border:2px dashed var(--outline);border-radius:var(--r-card);padding:26px;text-align:center;background:var(--surface-low);transition:.2s;cursor:pointer}
+.dropzone:hover,.dropzone.over{border-color:var(--primary);background:var(--surface-mid)}
+.dropzone svg{color:var(--primary);margin-bottom:8px}
+.dropzone b{font-size:16px;display:block}
+.dropzone span{font-size:12.5px;color:var(--on-surface-var)}
+.field{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.field input[type=text],.field input[type=password],.field input[type=url]{flex:1;min-width:200px;background:var(--surface-mid);border:1.5px solid var(--outline-var);border-radius:16px;padding:12px 15px;font-size:14px;outline:none}
+.field input:focus{border-color:var(--primary)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:13.5px;padding:12px 20px;border-radius:var(--r-pill);transition:.18s;position:relative;overflow:hidden}
+.btn:active{transform:scale(.95)}
+.btn.tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+.btn.ghost{background:var(--surface-mid);color:var(--on-surface);border:1px solid var(--outline-var)}
+.btn.sm{padding:8px 14px;font-size:12px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.progress{height:12px;border-radius:99px;background:var(--surface-highest);overflow:hidden;position:relative;margin-top:10px;display:none}
+.progress.show{display:block}
+.progress .fill{height:100%;width:0%;border-radius:99px;background:repeating-linear-gradient(45deg,var(--primary) 0 12px,var(--tertiary) 12px 24px);background-size:34px 100%;animation:wave 1s linear infinite;transition:width .3s}
+@keyframes wave{to{background-position:34px 0}}
+.ptext{font-family:var(--mono);font-size:11px;color:var(--on-surface-var);margin-top:6px;display:none}
+.ptext.show{display:block}
+
+/* lista de modelos */
+.mrow{display:flex;align-items:center;gap:12px;background:var(--surface-mid);border:1px solid var(--outline-var);border-radius:20px 8px 20px 8px;padding:12px 14px;margin-bottom:9px;animation:vin .3s ease}
+.mrow.loaded{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.micon{width:44px;height:44px;flex:none;border-radius:14px 5px 14px 5px;background:var(--primary-container);color:var(--on-primary-container);display:flex;align-items:center;justify-content:center}
+.mrow .mi{min-width:0;flex:1}
+.mrow .mn{font-size:13.5px;font-weight:700;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mm{font-size:11.5px;color:var(--on-surface-var);font-family:var(--mono)}
+.badge{font-size:10px;font-weight:800;font-family:var(--mono);padding:2.5px 8px;border-radius:99px;background:var(--tertiary-container);color:var(--tertiary);vertical-align:2px;margin-left:6px}
+.badge.q4{background:#12352a;color:#7fe0b2}.badge.q8{background:#1d2f52;color:#9fc2ff}.badge.f16{background:#4a3410;color:#ffcf87}
+
+/* segmented + sliders + switches */
+.seg{display:flex;background:var(--surface-mid);border:1px solid var(--outline-var);border-radius:var(--r-pill);padding:4px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;min-width:fit-content;padding:9px 10px;border-radius:var(--r-pill);font-size:12.5px;font-weight:700;color:var(--on-surface-var);transition:.2s}
+.seg button.on{background:var(--primary);color:var(--on-primary)}
+.seg button:active{transform:scale(.95)}
+.srow{display:flex;align-items:center;gap:12px;margin:13px 0}
+.srow label{width:128px;flex:none;font-size:13px;font-weight:600}
+.srow .val{font-family:var(--mono);font-size:12px;color:var(--primary);width:76px;flex:none;text-align:right}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--primary) var(--p,50%),var(--surface-highest) var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50% 50% 50% 8px;background:var(--primary);border:3px solid var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:grab;transform:rotate(45deg)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--primary);border:3px solid var(--surface)}
+.sw{position:relative;width:52px;height:32px;flex:none;border-radius:var(--r-pill);background:var(--surface-highest);border:2px solid var(--outline);transition:.2s;cursor:pointer}
+.sw::after{content:'';position:absolute;top:50%;left:5px;width:16px;height:16px;border-radius:50%;background:var(--outline);transform:translateY(-50%);transition:.22s cubic-bezier(.3,1.4,.5,1)}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:23px;width:20px;height:20px;border-radius:50% 50% 50% 8px;background:var(--on-primary);transform:translateY(-50%) rotate(45deg)}
+.swrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--outline-var)}
+.swrow:last-child{border-bottom:none}
+.swrow .t{flex:1}.swrow .t b{font-size:14px;display:block}.swrow .t span{font-size:12px;color:var(--on-surface-var);line-height:1.4;display:block}
+.estbar{display:flex;gap:3px;margin:10px 0 6px;flex-wrap:wrap}
+.estbar i{flex:1;height:16px;min-width:8px;border-radius:5px;background:var(--surface-highest)}
+.estbar i.f{background:linear-gradient(135deg,var(--primary),var(--tertiary))}
+.estbar i.f.hot{background:linear-gradient(135deg,#ffb59d,var(--error))}
+.bigstat{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1;min-width:110px;background:var(--surface-mid);border:1px solid var(--outline-var);border-radius:20px 8px 20px 8px;padding:14px;text-align:center}
+.stat .n{font-size:26px;font-weight:900;color:var(--primary);font-family:var(--mono)}
+.stat .l{font-size:11px;color:var(--on-surface-var);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
+select.sel{background:var(--surface-mid);border:1.5px solid var(--outline-var);border-radius:14px;padding:10px 12px;font-size:13.5px;outline:none}
+textarea.ta{width:100%;background:var(--surface-mid);border:1.5px solid var(--outline-var);border-radius:18px;padding:13px 15px;font-size:13.5px;line-height:1.55;outline:none;resize:vertical;min-height:88px}
+textarea.ta:focus{border-color:var(--primary)}
+
+/* provedores */
+.psearch{display:flex;gap:8px;align-items:center;background:var(--surface-mid);border:1.5px solid var(--outline-var);border-radius:var(--r-pill);padding:4px 6px 4px 16px;margin-bottom:10px}
+.psearch:focus-within{border-color:var(--primary)}
+.psearch input{flex:1;background:none;border:none;outline:none;font-size:15px;min-width:0}
+.pfilters{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.pfilters::-webkit-scrollbar{display:none}
+.pf{flex:none;padding:8px 15px;border-radius:var(--r-chip);background:var(--surface-mid);border:1px solid var(--outline-var);font-size:12.5px;font-weight:700;color:var(--on-surface-var)}
+.pf.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.pcard{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:22px 10px 22px 10px;margin-bottom:10px;overflow:hidden;animation:vin .3s ease}
+.pcard.active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary),0 8px 24px -12px var(--primary)}
+.phead{display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:pointer}
+.pava{width:46px;height:46px;flex:none;border-radius:15px 6px 15px 6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#14100f}
+.phead .pn{min-width:0;flex:1}
+.phead .pn b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phead .pn span{font-size:11px;color:var(--on-surface-var);font-family:var(--mono)}
+.ptags{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:9.5px;font-weight:800;font-family:var(--mono);padding:2px 7px;border-radius:99px;background:var(--surface-highest);color:var(--on-surface-var);text-transform:uppercase;letter-spacing:.04em}
+.tag.free{background:#12352a;color:#7fe0b2}.tag.comp{background:#2c2145;color:#cdb4ff}.tag.loc{background:#14333a;color:#8fd8e8}
+.pbody{display:none;padding:2px 15px 15px;border-top:1px solid var(--outline-var)}
+.pcard.open .pbody{display:block}
+.pbody label{font-size:11px;font-weight:700;color:var(--on-surface-var);display:block;margin:11px 0 5px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.pbody input{width:100%;background:var(--surface-mid);border:1.5px solid var(--outline-var);border-radius:14px;padding:11px 13px;font-size:13px;outline:none;font-family:var(--mono)}
+.pbody input:focus{border-color:var(--primary)}
+.prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.mchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mchip{font-family:var(--mono);font-size:11px;background:var(--surface-high);border:1px solid var(--outline-var);padding:6px 10px;border-radius:99px;transition:.15s}
+.mchip:hover{border-color:var(--primary);color:var(--primary)}
+.pstatus{font-family:var(--mono);font-size:11px;margin-top:9px;color:var(--on-surface-var)}
+.pstatus.ok{color:var(--success)}.pstatus.bad{color:var(--error)}
+
+/* terminal */
+.term{background:#0a0a0f;border:1px solid var(--outline-var);border-radius:22px 10px 22px 10px;overflow:hidden;margin-bottom:14px}
+.term-head{display:flex;align-items:center;gap:7px;padding:11px 15px;background:var(--surface-mid);font-family:var(--mono);font-size:12px;font-weight:700}
+.term-head .td{width:12px;height:12px;border-radius:50%}
+.term-body{padding:13px 15px;font-family:var(--mono);font-size:12.5px;line-height:1.65;min-height:170px;max-height:330px;overflow-y:auto;color:#aebdd2;white-space:pre-wrap;word-break:break-all}
+.term-body .cmd{color:#8fd8e8}.term-body .ok{color:#7fe0b2}.term-body .bad{color:#ff9d97}.term-body .dim{color:#5f6b7d}
+.term-in{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--outline-var);background:#0d0d13;font-family:var(--mono)}
+.term-in .pr{color:var(--success);font-weight:700}
+.term-in input{flex:1;background:none;border:none;outline:none;color:#d6deeb;font-family:var(--mono);font-size:13px;min-width:0}
+.tchips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tchip{font-family:var(--mono);font-size:11.5px;background:var(--surface-mid);border:1px solid var(--outline-var);padding:8px 12px;border-radius:99px}
+.tchip:active{transform:scale(.94);border-color:var(--primary)}
+.tooldef{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--outline-var);align-items:flex-start}
+.tooldef:last-child{border-bottom:none}
+.tooldef .tn2{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--primary)}
+.tooldef .td2{font-size:12px;color:var(--on-surface-var);line-height:1.5;margin-top:2px}
+.tooldef .td2 code{font-family:var(--mono);background:var(--surface-high);padding:1px 5px;border-radius:5px;font-size:11px}
+.sresult{display:block;background:var(--surface-mid);border:1px solid var(--outline-var);border-radius:16px 8px 16px 8px;padding:12px 14px;margin-bottom:8px;text-decoration:none;color:var(--on-surface)}
+.sresult b{font-size:14px;color:var(--primary)}
+.sresult .u{font-family:var(--mono);font-size:11px;color:var(--success);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+.sresult .s{font-size:12.5px;color:var(--on-surface-var);line-height:1.45}
+
+/* seeds de tema */
+.seeds{display:flex;gap:10px;flex-wrap:wrap}
+.seed{width:54px;height:54px;border-radius:18px 18px 18px 6px;border:3px solid transparent;transition:.2s;position:relative}
+.seed.on{border-color:var(--on-surface);transform:scale(1.08)}
+.seed:active{transform:scale(.94)}
+
+/* ---------- nav inferior M3 Expressive ---------- */
+nav{position:relative;z-index:6;background:color-mix(in srgb,var(--surface-low) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--outline-var);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.navb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--on-surface-var);padding:2px 0}
+.navb .pill{width:58px;height:32px;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;transition:.3s cubic-bezier(.3,1.3,.5,1)}
+.navb.on{color:var(--on-surface)}
+.navb.on .pill{background:var(--secondary-container);color:var(--on-secondary-container)}
+.navb.on .pill svg{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6) rotate(-14deg)}100%{transform:none}}
+.navb:active .pill{transform:scale(.88)}
+
+/* ---------- dialog / snackbar ---------- */
+.scrim{position:fixed;inset:0;background:rgba(5,3,8,.62);backdrop-filter:blur(3px);z-index:50;display:none;align-items:center;justify-content:center;padding:22px}
+.scrim.show{display:flex}
+.dialog{background:var(--surface-high);border:1px solid var(--outline-var);border-radius:28px 12px 28px 12px;padding:24px;max-width:420px;width:100%;animation:vin .3s cubic-bezier(.3,1.3,.5,1)}
+.dialog h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.dialog p{font-size:13.5px;color:var(--on-surface-var);line-height:1.55}
+.dialog code{font-family:var(--mono);color:var(--primary);word-break:break-all}
+.dialog .drow{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+#snack{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px);transform:translate(-50%,80px);background:var(--on-surface);color:var(--surface);font-size:13.5px;font-weight:600;padding:13px 20px;border-radius:16px 16px 16px 6px;z-index:60;transition:.35s cubic-bezier(.3,1.2,.5,1);max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#snack.show{transform:translate(-50%,0)}
+.hidden{display:none!important}
+.mono{font-family:var(--mono)}
+.mt8{margin-top:8px}.mt14{margin-top:14px}
 </style>
 </head>
 <body>
-<header><h1>🤖 Colab AI Studio</h1></header>
+<div class="bg-deco" aria-hidden="true">
+  <div class="blob" style="width:340px;height:340px;top:-120px;right:-80px;background:var(--primary-container)"></div>
+  <div class="blob" style="width:280px;height:280px;bottom:-100px;left:-70px;background:var(--tertiary-container);animation-delay:-6s"></div>
+  <div class="dots"></div>
+</div>
+
+<header>
+  <div class="logo">
+    <span data-icon="terminal" data-icls="lg"></span>
+    <span class="bars"><i style="height:4px"></i><i style="height:8px"></i><i style="height:6px"></i><i style="height:9px"></i></span>
+  </div>
+  <div style="min-width:0">
+    <h1>Colab AI Studio</h1>
+    <div class="sub" id="headSub">inicializando…</div>
+  </div>
+  <div class="hbtns">
+    <button class="icon-btn" id="themeBtn" title="Tema claro/escuro"><span data-icon="moon"></span></button>
+    <button class="icon-btn" id="paletteBtn" title="Cor expressiva"><span data-icon="palette"></span></button>
+    <button class="icon-btn" id="gearBtn" title="Ajustes"><span data-icon="gear"></span></button>
+  </div>
+</header>
+
+<div class="statusbar" id="statusbar">
+  <span class="dotlive off" id="liveDot"></span>
+  <span class="stchip" id="stMode">—</span>
+  <span class="stchip" id="stModel">modelo: —</span>
+  <span class="eq" id="eqBars"><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="stchip" id="stTps">TPS <b>0.0</b></span>
+  <span class="stchip" id="stCtx">ctx <b>—</b></span>
+  <span style="display:inline-flex;align-items:center;gap:6px">RAM <span class="rambar" id="ramBar"></span> <b id="ramTxt" style="color:var(--primary)">—</b></span>
+  <span class="stchip" id="stTools">ferramentas <b>on</b></span>
+</div>
+
 <main>
-  <div id="log"><div class="msg assistant">Pronto. Escolha um GGUF ou use os botões.</div></div>
-  <div class="toolbar">
-    <button onclick="pickModel()">📦 Escolher GGUF</button>
-    <button onclick="execPrompt()">⚡ Executar</button>
-    <button onclick="searchPrompt()">🔍 Pesquisar</button>
-  </div>
-  <div class="status" id="status">Modelo: nenhum</div>
-  <div class="row">
-    <input id="input" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')send()">
-    <button id="sendBtn" onclick="send()">Enviar</button>
-  </div>
+  <!-- ============ CHAT / TERMINAL ============ -->
+  <section class="view active" id="view-chat">
+    <div id="log"></div>
+    <div class="dock">
+      <div class="quickrow" id="quickRow"></div>
+      <div class="inputbar">
+        <button class="inbtn" id="attachBtn" title="Importar GGUF"><span data-icon="upload"></span></button>
+        <button class="inbtn" id="slashBtn" title="Comandos rápidos"><span data-icon="terminal"></span></button>
+        <textarea id="chatInput" rows="1" placeholder="Mensagem…  ( /ajuda para comandos )"></textarea>
+        <button class="sendfab" id="sendBtn" title="Enviar"><span data-icon="send"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODELOS GGUF ============ -->
+  <section class="view" id="view-models">
+    <div class="wrap">
+      <h2>Modelos locais · GGUF</h2>
+      <p class="hint">Importe um modelo, escolha o perfil de otimização e ele é carregado na RAM com o menor consumo e o maior TPS possível (KV cache quantizado, mmap, threads ideais e lote ajustado).</p>
+
+      <div class="dropzone" id="dropzone">
+        <span data-icon="upload" data-icls="lg"></span>
+        <b>Arraste um .gguf aqui ou toque para escolher</b>
+        <span>Funciona no Colab (upload), no APK (seletor de arquivos) e por URL/Hugging Face abaixo</span>
+        <input type="file" id="ggufFile" accept=".gguf" class="hidden">
+      </div>
+
+      <div class="card mt14">
+        <h3><span data-icon="download"></span> Baixar do Hugging Face</h3>
+        <p class="desc">Cole a URL <span class="mono">…/resolve/main/modelo.gguf</span> ou o ID no formato <span class="mono">usuario/repo:arquivo.gguf</span>. O download tem barra de progresso e continua em segundo plano.</p>
+        <div class="field">
+          <input type="text" id="hfInput" placeholder="ex.: Qwen/Qwen2.5-1.5B-Instruct-GGUF:qwen2.5-1.5b-instruct-q4_k_m.gguf">
+          <button class="btn" id="hfBtn"><span data-icon="download" data-icls="sm"></span> Baixar</button>
+        </div>
+        <div class="progress" id="dlProg"><div class="fill" id="dlFill"></div></div>
+        <div class="ptext" id="dlText"></div>
+      </div>
+
+      <div class="card alt" id="localListCard">
+        <h3><span data-icon="cpu"></span> Modelos neste aparelho</h3>
+        <p class="desc" id="localListDesc">Procurando arquivos .gguf…</p>
+        <div id="localModels"></div>
+        <div class="prow">
+          <button class="btn tonal sm" id="refreshModelsBtn"><span data-icon="refresh" data-icls="sm"></span> Atualizar lista</button>
+          <button class="btn ghost sm" id="unloadBtn"><span data-icon="power" data-icls="sm"></span> Descarregar da RAM</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span data-icon="gauge"></span> Otimizador de RAM + TPS</h3>
+        <p class="desc">Perfil recomendado conforme a RAM livre real. <b>Turbo</b> = contexto curto + KV Q4 para o máximo de tokens/segundo; <b>Qualidade</b> = contexto longo e KV preciso.</p>
+        <div class="seg" id="profileSeg">
+          <button data-p="ultraleve">Ultraleve</button>
+          <button data-p="turbo">Turbo TPS</button>
+          <button data-p="equilibrado">Equilibrado</button>
+          <button data-p="qualidade">Qualidade</button>
+          <button data-p="auto">Automático</button>
+        </div>
+        <div class="srow"><label>Contexto (tokens)</label><input type="range" id="optCtx" min="512" max="16384" step="512"><span class="val" id="optCtxV"></span></div>
+        <div class="srow"><label>Threads de CPU</label><input type="range" id="optThreads" min="1" max="16" step="1"><span class="val" id="optThreadsV"></span></div>
+        <div class="srow"><label>Lote (batch)</label>
+          <select class="sel" id="optBatch"><option>128</option><option>256</option><option selected>512</option><option>1024</option></select></div>
+        <div class="srow"><label>KV cache</label>
+          <select class="sel" id="optKv"><option value="q4_0">Q4 — leve/rápido</option><option value="q8_0" selected>Q8 — equilibrado</option><option value="f16">F16 — qualidade máx.</option></select></div>
+        <div class="srow"><label>Camadas na GPU</label><input type="range" id="optGpu" min="0" max="999" step="1"><span class="val" id="optGpuV"></span></div>
+        <div class="swrow"><div class="t"><b>mmap (mapeamento de memória)</b><span>Recomendado: o sistema só mantém na RAM as partes do modelo realmente usadas.</span></div><div class="sw on" id="swMmap"></div></div>
+        <div class="swrow"><div class="t"><b>mlock (travar na RAM)</b><span>Impede o SO de despejar o modelo; pode falhar em aparelhos sem permissão.</span></div><div class="sw" id="swMlock"></div></div>
+        <div class="swrow"><div class="t"><b>Flash Attention</b><span>Mais rápida e econômica quando a versão do llama.cpp suporta.</span></div><div class="sw on" id="swFlash"></div></div>
+        <h3 class="mt14" style="font-size:14px"><span data-icon="memory" data-icls="sm"></span> Estimativa de uso de RAM</h3>
+        <div class="estbar" id="estBar"></div>
+        <p class="desc" id="estText" style="margin-bottom:0">Carregue um modelo para estimar.</p>
+        <div class="prow">
+          <button class="btn" id="benchBtn"><span data-icon="bolt" data-icls="sm"></span> Benchmark de TPS</button>
+          <button class="btn ghost sm" id="applyOptBtn">Aplicar e recarregar</button>
+        </div>
+        <div class="bigstat mt14" id="benchStats" style="display:none">
+          <div class="stat"><div class="n" id="bsTps">0</div><div class="l">tokens/s (decode)</div></div>
+          <div class="stat"><div class="n" id="bsTtft">0s</div><div class="l">1º token</div></div>
+          <div class="stat"><div class="n" id="bsTok">0</div><div class="l">tokens gerados</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROVEDORES ============ -->
+  <section class="view" id="view-providers">
+    <div class="wrap">
+      <h2>Provedores de IA</h2>
+      <p class="hint"><span id="provCount">…</span> provedores embutidos (grátis, pagos, locais e gateways — a maioria OpenAI-compatível). Cole o ID de um modelo e o app descobre o provedor sozinho.</p>
+
+      <div class="card" style="border-radius:var(--r-card-alt)">
+        <h3><span data-icon="sparkles"></span> Detectar provedor pelo ID do modelo</h3>
+        <p class="desc">Ex.: <span class="mono">deepseek-chat</span>, <span class="mono">gpt-4o-mini</span>, <span class="mono">meta-llama/Llama-3.1-8B</span>, <span class="mono">qwen2.5-72b</span>, <span class="mono">claude-sonnet-4-5</span>. Aplicar já seleciona o provedor, a URL e o modelo no chat.</p>
+        <div class="field">
+          <input type="text" id="detectInput" placeholder="Cole o ID do modelo…">
+          <button class="btn" id="detectBtn"><span data-icon="search" data-icls="sm"></span> Detectar</button>
+        </div>
+        <div class="mchips" id="detectResults"></div>
+      </div>
+
+      <div class="psearch"><span data-icon="search"></span><input type="text" id="provSearch" placeholder="Buscar provedor ou modelo…"></div>
+      <div class="pfilters" id="provFilters">
+        <button class="pf on" data-f="all">Todos</button>
+        <button class="pf" data-f="free">Grátis / sem chave</button>
+        <button class="pf" data-f="compat">OpenAI-compatível</button>
+        <button class="pf" data-f="local">Locais</button>
+        <button class="pf" data-f="key">Já tenho chave</button>
+      </div>
+      <div id="provList"></div>
+
+      <div class="card">
+        <h3><span data-icon="plus"></span> Adicionar provedor personalizado</h3>
+        <p class="desc">Qualquer API compatível com OpenAI (<span class="mono">/v1/chat/completions</span> e <span class="mono">/v1/models</span>) funciona.</p>
+        <div class="field"><input type="text" id="custName" placeholder="Nome (ex.: Minha API)"></div>
+        <div class="field"><input type="text" id="custBase" placeholder="URL base (ex.: https://api.exemplo.com/v1)"><input type="password" id="custKey" placeholder="Chave (opcional)"></div>
+        <div class="prow"><button class="btn tonal sm" id="custAdd"><span data-icon="plus" data-icls="sm"></span> Adicionar à lista</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TERMINAL & FERRAMENTAS ============ -->
+  <section class="view" id="view-terminal">
+    <div class="wrap">
+      <h2>Terminal & Ferramentas</h2>
+      <p class="hint">Comandos reais na máquina (no Colab: a VM inteira; no APK: lista segura do Android) e as ferramentas que a inteligência artificial pode usar sozinha — inclusive <b>pesquisar na internet</b> e baixar modelos.</p>
+
+      <div class="term">
+        <div class="term-head"><span class="td" style="background:#ff5f57"></span><span class="td" style="background:#febc2e"></span><span class="td" style="background:#28c840"></span><span id="termTitle" style="margin-left:8px">studio@colab — bash</span><span style="margin-left:auto" class="dim" id="termClock"></span></div>
+        <div class="term-body" id="termBody"></div>
+        <div class="term-in"><span class="pr">$</span><input id="termInput" placeholder="digite um comando… (ex.: nvidia-smi, df -h, ls)" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="tchips" id="termChips"></div>
+
+      <div class="card alt">
+        <h3><span data-icon="globe"></span> Pesquisar na internet</h3>
+        <p class="desc">Busca via DuckDuckGo (sem chave) executada no backend. A IA também usa isso sozinha com a ferramenta <span class="mono">web_search</span>.</p>
+        <div class="field"><input type="text" id="webQ" placeholder="O que pesquisar?"><button class="btn" id="webBtn"><span data-icon="search" data-icls="sm"></span> Pesquisar</button></div>
+        <div id="webResults" class="mt14"></div>
+      </div>
+
+      <div class="card">
+        <h3><span data-icon="sparkles"></span> Ferramentas da IA</h3>
+        <p class="desc">Ative/desative o que o modelo pode executar. A descrição de cada ferramenta vai no prompt do sistema em formato simples (nome + JSON), fácil de seguir até para modelos locais pequenos.</p>
+        <div id="toolsList"></div>
+        <div class="prow"><button class="btn ghost sm" id="copyPromptBtn"><span data-icon="copy" data-icls="sm"></span> Copiar prompt do sistema atual</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AJUSTES ============ -->
+  <section class="view" id="view-settings">
+    <div class="wrap">
+      <h2>Ajustes</h2>
+      <p class="hint">Modo de operação, parâmetros de geração, prompt do sistema e aparência Material 3 Expressive.</p>
+
+      <div class="card">
+        <h3><span data-icon="cpu"></span> Fonte do modelo</h3>
+        <div class="seg mt8" id="modeSeg">
+          <button data-m="auto">Automático</button>
+          <button data-m="local">Local (GGUF)</button>
+          <button data-m="provider">Provedor</button>
+        </div>
+        <div class="srow"><label>ID do modelo (provedor)</label><input type="text" id="setModelId" class="mono" style="flex:1;background:var(--surface-mid);border:1.5px solid var(--outline-var);border-radius:14px;padding:11px 13px;font-size:13px;outline:none" placeholder="ex.: gpt-4o-mini"></div>
+        <div class="swrow"><div class="t"><b>Permitir ferramentas pela IA</b><span>Modelos locais usam <span class="mono">&lt;tool&gt;</span>; provedores podem usar function-calling nativo.</span></div><div class="sw on" id="swTools"></div></div>
+      </div>
+
+      <div class="card alt">
+        <h3><span data-icon="gauge"></span> Geração</h3>
+        <div class="srow"><label>Temperatura</label><input type="range" id="setTemp" min="0" max="1.5" step="0.05"><span class="val" id="setTempV"></span></div>
+        <div class="srow"><label>Top-p</label><input type="range" id="setTopP" min="0.1" max="1" step="0.05"><span class="val" id="setTopPV"></span></div>
+        <div class="srow"><label>Máx. tokens</label>
+          <select class="sel" id="setMaxTok"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></div>
+        <label style="font-size:12px;font-weight:700;color:var(--on-surface-var)" class="mono">PROMPT DO SISTEMA</label>
+        <textarea class="ta mt8" id="setSystem"></textarea>
+      </div>
+
+      <div class="card">
+        <h3><span data-icon="palette"></span> Aparência expressiva</h3>
+        <p class="desc">Cor-semente dinâmica estilo Material You: toda a paleta (superfícies, recipientes e acentos) é gerada a partir dela.</p>
+        <div class="seeds" id="seeds"></div>
+        <div class="swrow mt8"><div class="t"><b>Tema escuro (terminal)</b><span>Visual de terminal estilo OpenCode; desligue para o claro.</span></div><div class="sw on" id="swDark"></div></div>
+      </div>
+
+      <div class="card alt">
+        <h3><span data-icon="copy"></span> Configuração</h3>
+        <p class="desc">Exporte/importe tudo (provedor ativo, chaves, otimizações, tema). As chaves ficam apenas neste aparelho/navegador.</p>
+        <div class="prow">
+          <button class="btn tonal sm" id="exportBtn"><span data-icon="download" data-icls="sm"></span> Exportar JSON</button>
+          <button class="btn ghost sm" id="importBtn"><span data-icon="upload" data-icls="sm"></span> Importar</button>
+          <input type="file" id="importFile" accept=".json" class="hidden">
+          <button class="btn ghost sm" id="wipeKeysBtn"><span data-icon="trash" data-icls="sm"></span> Apagar todas as chaves</button>
+        </div>
+        <p class="desc mt14 mono" id="sysInfoCard">—</p>
+      </div>
+      <p class="hint" style="text-align:center;font-family:var(--mono);font-size:11px">Colab AI Studio · Material 3 Expressive · GGUF otimizado em RAM · 200+ provedores</p>
+    </div>
+  </section>
 </main>
+
+<nav id="bottomNav">
+  <button class="navb on" data-view="chat"><span class="pill"><span data-icon="chat"></span></span>Chat</button>
+  <button class="navb" data-view="models"><span class="pill"><span data-icon="cpu"></span></span>Modelos</button>
+  <button class="navb" data-view="providers"><span class="pill"><span data-icon="cloud"></span></span>Provedores</button>
+  <button class="navb" data-view="terminal"><span class="pill"><span data-icon="terminal"></span></span>Terminal</button>
+  <button class="navb" data-view="settings"><span class="pill"><span data-icon="gear"></span></span>Ajustes</button>
+</nav>
+
+<div class="scrim" id="scrim">
+  <div class="dialog">
+    <h3 id="dlgTitle">Confirmar</h3>
+    <p id="dlgBody"></p>
+    <div class="drow">
+      <button class="btn ghost sm" id="dlgNo">Cancelar</button>
+      <button class="btn sm" id="dlgYes">Executar</button>
+    </div>
+  </div>
+</div>
+<div id="snack"></div>
+
+<script src="providers.js"></script>
 <script>
-let messages=[];
-window.__nativeReply = function(p){
-  document.getElementById('sendBtn').disabled=false;
-  if(p.error){ addMsg('assistant','❌ '+p.error); return; }
-  if(p.content){ addMsg('assistant',p.content); }
-  if(p.ok){ document.getElementById('status').textContent='Modelo: '+p.model; }
-  if(p.stdout!==undefined){ addMsg('assistant', p.stdout||p.stderr||'(sem saída)'); }
+'use strict';
+/* ============================== ícones (SVG inline) ============================== */
+const P24=(d)=>'<svg class="ic __C__" viewBox="0 0 24 24">'+d+'</svg>';
+const ICONS={
+chat:P24('<path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>'),
+cpu:P24('<path d="M15 2v3h4a3 3 0 0 1 3 3v4h3v2h-3v4a3 3 0 0 1-3 3h-4v3h-2v-3H9v3H7v-3H3a3 3 0 0 1-3-3v-4H0v-2h3V8a3 3 0 0 1 3-3h4V2h2v3h2V2h2zM9 8v8h8V8H9zm3 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z" transform="translate(0,-1) scale(.96)"/>').replace('class="ic __C__"','class="ic __C__" style="fill-rule:evenodd"'),
+cloud:P24('<path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.36 8.04A5.99 5.99 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>'),
+terminal:'<svg class="ic __C__" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><polyline points="6.5 9.2 10 12 6.5 14.8"/><line x1="12.2" y1="15.4" x2="17" y2="15.4"/></svg>',
+gear:'<svg class="ic __C__" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>',
+search:'<svg class="ic __C__" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><line x1="15.4" y1="15.4" x2="21" y2="21"/></svg>',
+send:P24('<path d="M12 3.5 19 10.5l-1.6 1.6L13.5 8.2v12h-3v-12l-3.9 3.9L5 10.5 12 3.5z"/>'),
+stop:P24('<rect x="6" y="6" width="12" height="12" rx="3.5"/>'),
+bolt:P24('<path d="M13.2 2 4.4 13.4h6L8.8 22l8.8-11.4h-6L13.2 2z"/>'),
+upload:P24('<path d="M12 3l5 5h-3.2v7h-3.6V8H7l5-5zM4.5 19h15v2h-15v-2z"/>'),
+download:P24('<path d="M12 3v10.2l3.9-3.9 1.6 1.6L12 16.4l-5.5-5.5 1.6-1.6L12 13.2V3h2zM4.5 19h15v2h-15v-2z" transform="translate(0,1)"/>'),
+globe:'<svg class="ic __C__" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
+sparkles:P24('<path d="M12 2l1.7 5.9L20 9.6l-6.3 1.7L12 17.2l-1.7-5.9L4 9.6l6.3-1.7L12 2zM19 14.5l.9 3 3 .9-3 .9-.9 3-.9-3-3-.9 3-.9.9-3zM5 15l.8 2.6 2.6.8-2.6.8L5 21.8l-.8-2.6-2.6-.8 2.6-.8L5 15z"/>'),
+gauge:'<svg class="ic __C__" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4.5 18a8.5 8.5 0 1 1 15 0"/><line x1="12" y1="18" x2="16.5" y2="10.5"/><circle cx="12" cy="18" r="1.6" fill="currentColor" stroke="none"/></svg>',
+memory:P24('<rect x="2" y="8" width="20" height="9" rx="2"/><path d="M6 8V5.5M10 8V5.5M14 8V5.5M18 8V5.5M6 17v2.5M10 17v2.5M14 17v2.5M18 17v2.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="10.2" y="11" width="3.6" height="3" rx="1"/>'),
+palette:P24('<path d="M12 2a10 10 0 1 0 0 20c1.2 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2H17a5 5 0 0 0 5-5c0-4.4-4.5-8.2-10-8.2zM7.5 11A1.6 1.6 0 1 1 7.5 7.8 1.6 1.6 0 0 1 7.5 11zm3.3-3.4A1.6 1.6 0 1 1 10.8 4.4a1.6 1.6 0 0 1 0 3.2zm5.4.8a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2z"/>'),
+moon:P24('<path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7 7 0 0 0 10.8 10.8z"/>'),
+sun:P24('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+plus:'<svg class="ic __C__" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="4.5" x2="12" y2="19.5"/><line x1="4.5" y1="12" x2="19.5" y2="12"/></svg>',
+copy:P24('<path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/>'),
+trash:P24('<path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>'),
+check:P24('<path d="M9.2 16.4 4.6 11.8l-1.5 1.5L9.2 19.4 21.3 7.3l-1.5-1.5z"/>'),
+x:'<svg class="ic __C__" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="5.5" y1="5.5" x2="18.5" y2="18.5"/><line x1="18.5" y1="5.5" x2="5.5" y2="18.5"/></svg>',
+power:P24('<path d="M12 2a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 1 1-3 0v-7A1.5 1.5 0 0 1 12 2zM17.7 5.9l1.4 1.4a8 8 0 1 1-14.2 0l1.4-1.4a6 6 0 1 0 11.4 0z"/>'),
+refresh:P24('<path d="M17.5 12a5.5 5.5 0 1 1-1.6-3.9L13 11h7V4l-2.2 2.2A8.5 8.5 0 1 0 20.5 12h-3z"/>'),
+folder:P24('<path d="M3 5a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z"/>'),
+key:P24('<path d="M13.5 3.2A7.8 7.8 0 1 0 21 10.7L13.5 3.2zM7.3 11.9a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8zm6.2 2.1L21 6.5l-1.9 3.3 2.5.6-2.6 2.5.5 2.6-3.4-1.9-1.3 1.3-2.3-2.3 1-1.7z" transform="translate(-1,1) scale(.95)"/>'),
+wrench:P24('<path d="M21.7 6.3a5.8 5.8 0 0 1-7.5 6.6L6 21.1a2.1 2.1 0 0 1-3-3l8.2-8.2A5.8 5.8 0 0 1 17.8 2.4l-2.5 2.5.8 2.1 2.1.8 2.5-2.5a5.8 5.8 0 0 1 1 1z" transform="translate(-.5,-.5) scale(.96)"/>'),
 };
-function addMsg(role,text){
-  const d=document.createElement('div');
-  d.className='msg '+role; d.textContent=text;
-  document.getElementById('log').appendChild(d);
-  document.getElementById('log').scrollTop=document.getElementById('log').scrollHeight;
+function icon(name,cls){return (ICONS[name]||'').replace('__C__',cls||'');}
+document.querySelectorAll('[data-icon]').forEach(el=>{const n=el.getAttribute('data-icon');const c=el.getAttribute('data-icls')||'';el.innerHTML=icon(n,c);el.style.display='inline-flex';});
+
+/* ============================== estado / settings ============================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const DEFAULT_SYSTEM=`Você é o Colab AI Studio, um assistente completo estilo OpenCode: conversa, executa comandos e pesquisa na internet. Responda em português, direto e útil.
+Você tem ferramentas. Para usá-las, emita exatamente um bloco como este (um por chamada):
+<tool name="web_search">{"query":"texto da busca"}</tool>
+Ferramentas: run_command {"command":"..."} · web_search {"query":"..."} · fetch_url {"url":"https://..."} · read_file {"path":"..."} · write_file {"path":"...","content":"..."} · list_files {"path":"..."} · system_info {} · download_gguf {"hf_id":"usuario/repo:arquivo.gguf"} · list_local_models {} · load_model {"path":"..."} · benchmark_model {}
+Regras: nunca invente o resultado de uma ferramenta — execute e use o retorno real. Para baixar um modelo GGUF do Hugging Face use download_gguf. Depois do resultado, continue a tarefa e responda normalmente.`;
+const DEFAULTS={
+  mode:'auto', providerId:'openrouter', keys:{}, customBase:{}, customProviders:[],
+  modelId:'deepseek/deepseek-chat', localPath:'', profile:'auto',
+  ctx:4096, threads:0, batch:512, kv:'q8_0', gpuLayers:0, mmap:true, mlock:false, flash:true,
+  temperature:0.7, topP:0.9, maxTokens:1024, system:DEFAULT_SYSTEM,
+  toolsEnabled:{}, seed:2, dark:true, localModelsCache:[]
+};
+let settings;
+try{settings={...DEFAULTS,...JSON.parse(localStorage.getItem('cas-v2')||'{}')};}catch(e){settings={...DEFAULTS};}
+settings.keys=settings.keys||{}; settings.customBase=settings.customBase||{}; settings.customProviders=settings.customProviders||[];
+let saveTimer=null;
+function save(){
+  try{localStorage.setItem('cas-v2',JSON.stringify(settings));}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ if(transport==='native') nativeSend({action:'save_settings',settings}); },600);
 }
-function nativeSend(o){
-  window.location.href='kivy://message?data='+encodeURIComponent(JSON.stringify(o));
+const state={
+  transport:'unknown', generating:false, cancelled:false, aborter:null, streamId:null,
+  sys:{cores:navigator.hardwareConcurrency||4, ramFreeGB:null, ramTotalGB:null, gpu:null, loaded:null},
+  models:[], chat:[], termHist:[], termIdx:-1, provFilter:'all', provQuery:'', openProv:new Set(),
+  provModelsCache:{}, lastTps:0, downloads:{}
+};
+
+/* ============================== provedores ============================== */
+function allProviders(){
+  const base=(window.PROVIDERS||[]).map(p=>({...p}));
+  const seen=new Set(base.map(p=>p.id));
+  (settings.customProviders||[]).forEach(p=>{if(!seen.has(p.id))base.unshift(p);});
+  return base;
 }
-function send(){
-  const i=document.getElementById('input');
-  const t=i.value.trim(); if(!t) return;
-  i.value=''; addMsg('user',t);
-  document.getElementById('sendBtn').disabled=true;
-  messages.push({role:'user',content:t});
-  nativeSend({action:'chat', messages:messages});
+function providerById(id){return allProviders().find(p=>p.id===id)||null;}
+function providerBase(p){return (settings.customBase[p.id]||p.base||'').replace(/\/+$/,'');}
+function providerKey(p){return settings.keys[p.id]||'';}
+function avatarColor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 82% 72%)`;}
+function initials(name){return name.split(/[^A-Za-zÀ-ÿ]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'AI';}
+function detectProvider(modelId){
+  const id=(modelId||'').trim().toLowerCase(); if(!id)return[];
+  const owner=id.split('/')[0];
+  const scored=[];
+  for(const p of allProviders()){
+    let score=0,why='';
+    const pid=p.id.toLowerCase(), pname=p.name.toLowerCase();
+    if(owner===pid||owner===pname){score+=90;why='dono do modelo (prefixo)';}
+    for(const t of (p.match||[])){
+      const term=t.toLowerCase();
+      if(term.endsWith('-')&&id.startsWith(term)){score+=100;why=`prefixo “${term}”`;break;}
+      if(term===owner){score+=90;why='dono do modelo';break;}
+      if(id.startsWith(term)){score=Math.max(score,75);why=`começa com “${term}”`;}
+      else if(id.includes(term)){score=Math.max(score,45);why=`contém “${term}”`;}
+    }
+    if(score)scored.push({p,score,why});
+  }
+  return scored.sort((a,b)=>b.score-a.score).slice(0,6);
 }
-function pickModel(){ nativeSend({action:'pick_model'}); }
-function execPrompt(){
-  const c=prompt('Comando (ls, cat, echo, pwd, uname, df, free):');
-  if(c) nativeSend({action:'exec', command:c});
+
+/* ============================== transportes ============================== */
+const pendingCalls=new Map(), streamHandlers=new Map(), dlHandlers=new Map();
+function nativeSend(obj){try{window.location.href='kivy://message?data='+encodeURIComponent(JSON.stringify(obj));}catch(e){}}
+let _idc=0; const nid=p=>p+'-'+(++_idc)+'-'+Date.now().toString(36);
+function nativeCall(obj,timeout=90000){
+  return new Promise((resolve,reject)=>{
+    const id=obj.id||nid('c'); obj.id=id;
+    const to=setTimeout(()=>{pendingCalls.delete(id);reject(new Error('timeout (app nativo sem resposta)'));},timeout);
+    pendingCalls.set(id,{resolve:v=>{clearTimeout(to);resolve(v);},reject});
+    nativeSend(obj);
+  });
 }
-function searchPrompt(){
-  const q=prompt('Pesquisar na web:');
-  if(q) window.open('https://duckduckgo.com/?q='+encodeURIComponent(q),'_blank');
+function nativeStream(obj,onToken){
+  return new Promise((resolve,reject)=>{
+    const id=nid('s'); obj.id=id; state.streamId=id;
+    streamHandlers.set(id,{onToken,resolve,reject});
+    nativeSend(obj);
+  });
 }
+window.__nativeReply=function(p){
+  if(!p)return;
+  if(p.kind==='loaded'&&p.model){ /* ex.: seleção de arquivo no Android carrega sozinho */
+    try{state.sys.loaded=p.model;settings.localPath=p.model;save();renderModels();updateStatusStrip();updateEstimate();toast('✓ Modelo carregado na RAM');}catch(e){}
+  }
+  if(p.id&&dlHandlers.has(p.id)){const h=dlHandlers.get(p.id);if(p.kind==='download_progress')h.onProgress&&h.onProgress(p);if(p.kind==='download_done'){dlHandlers.delete(p.id);p.error?h.reject(new Error(p.error)):h.resolve(p);}return;}
+  if(p.id&&streamHandlers.has(p.id)){
+    const h=streamHandlers.get(p.id);
+    if(p.kind==='token'){h.onToken(p.content||'');return;}
+    streamHandlers.delete(p.id);
+    if(p.kind==='done')h.resolve(p); else if(p.kind==='error')h.reject(new Error(p.error||'erro'));
+    return;
+  }
+  if(p.id&&pendingCalls.has(p.id)){
+    const h=pendingCalls.get(p.id); pendingCalls.delete(p.id);
+    if(p.kind==='error')h.reject(new Error(p.error||'erro nativo')); else h.resolve(p);
+    return;
+  }
+  if(p.stdout!==undefined){ /* compat exec v1 */
+    const first=[...pendingCalls.values()][0];
+    if(first){pendingCalls.clear();first.resolve({result:{stdout:p.stdout,stderr:p.stderr,exit_code:p.code}});}
+  }
+};
+async function detectTransport(){
+  if(location.protocol==='http:'||location.protocol==='https:'){
+    try{
+      const c=new AbortController(); const t=setTimeout(()=>c.abort(),1000);
+      const r=await fetch('/api/health',{signal:c.signal}); clearTimeout(t);
+      if(r.ok){state.transport='http';return;}
+    }catch(e){}
+  }
+  // tenta nativo (APK): ping com resposta ready
+  const done=new Promise(res=>{
+    const to=setTimeout(()=>res(false),1400);
+    const prev=window.__nativeReply;
+    window.__nativeReply=function(p){if(p&&p.kind==='ready'){clearTimeout(to);window.__nativeReply=prev;res(true);return;}prev&&prev(p);};
+  });
+  nativeSend({action:'ping'});
+  if(await done){state.transport='native';onNativeReady();return;}
+  state.transport='static';
+}
+function onNativeReady(){/* estado inicial chega via modelos/system */}
+
+/* ---- HTTP ---- */
+async function httpJson(path,body,method){
+  const r=await fetch(path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({error:'resposta inválida'}));
+  if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  return j;
+}
+async function httpStreamChat(payload,onToken){
+  const ctrl=new AbortController(); state.aborter=ctrl;
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctrl.signal});
+  if(!r.ok)throw new Error('servidor: HTTP '+r.status);
+  const reader=r.body.getReader(), dec=new TextDecoder(); let buf='',done=null;
+  while(true){
+    const{value,done:fin}=await reader.read(); if(fin)break;
+    buf+=dec.decode(value,{stream:true});
+    let i; while((i=buf.indexOf('\n\n'))>=0){
+      const line=buf.slice(0,i).trim(); buf=buf.slice(i+2);
+      if(!line.startsWith('data:'))continue;
+      let ev; try{ev=JSON.parse(line.slice(5).trim());}catch(e){continue;}
+      if(ev.kind==='token')onToken(ev.content||'');
+      else if(ev.kind==='done')done=ev;
+      else if(ev.kind==='error')throw new Error(ev.error||'erro no servidor');
+    }
+  }
+  if(!done)throw new Error('resposta interrompida');
+  return done;
+}
+/* ---- provedor direto no navegador (modo static) ---- */
+async function staticProviderChat(prov,messages,onToken){
+  const base=providerBase(prov); if(!base)throw new Error('Provedor “'+prov.name+'” sem URL base. Configure a URL na tela Provedores.');
+  const headers={'Content-Type':'application/json'};
+  const key=providerKey(prov);
+  if(key){
+    if(base.includes('anthropic.com')||prov.proto==='anthropic'){headers['x-api-key']=key;headers['anthropic-version']='2023-06-01';}
+    else headers['Authorization']='Bearer '+key;
+  }
+  const ctrl=new AbortController(); state.aborter=ctrl;
+  const payload={model:settings.modelId||'gpt-4o-mini',messages,stream:true,temperature:+settings.temperature,top_p:+settings.topP,max_tokens:+settings.maxTokens};
+  const r=await fetch(base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers,body:JSON.stringify(payload),signal:ctrl.signal});
+  if(!r.ok)throw new Error('HTTP '+r.status+' — verifique URL/chave/modelo');
+  const reader=r.body.getReader(),dec=new TextDecoder();let buf='',full='',toolCalls={},ntok=0,t0=performance.now(),first=null;
+  while(true){
+    const{value,done}=await reader.read(); if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    let i; while((i=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;
+      const d=line.slice(5).trim(); if(d==='[DONE]')break;
+      let o;try{o=JSON.parse(d);}catch(e){continue;}
+      for(const ch of (o.choices||[])){
+        const dl=ch.delta||{}; const txt=dl.content||'';
+        if(txt){if(!first)first=performance.now();ntok++;full+=txt;onToken(txt);}
+        (dl.tool_calls||[]).forEach(tc=>{const c=toolCalls[tc.index||0]||(toolCalls[tc.index||0]={id:'',function:{name:'',arguments:''}});c.id=tc.id||c.id;c.function.name+=(tc.function?.name||'');c.function.arguments+=(tc.function?.arguments||'');});
+      }
+    }
+  }
+  const total=(performance.now()-t0)/1000, decT=Math.max(total-((first-t0)/1000||0),.001);
+  const tcs=Object.values(toolCalls).filter(c=>c.function.name);
+  return {content:full,tool_calls:tcs.length?tcs:undefined,stats:{tps:ntok?+(ntok/decT).toFixed(1):0,tokens_approx:ntok,seconds:+total.toFixed(2)}};
+}
+
+/* ============================== ferramentas (definição p/ IA) ============================== */
+const TOOLS=[
+ {name:'run_command',desc:'Executa um comando de shell na máquina. Exemplo: <code>{"command":"nvidia-smi"}</code>',params:'{"command": string, "timeout"?: number}'},
+ {name:'web_search',desc:'Pesquisa na internet (DuckDuckGo, sem chave).',params:'{"query": string, "count"?: number}'},
+ {name:'fetch_url',desc:'Baixa e lê o conteúdo de uma URL (texto limpo).',params:'{"url": string}'},
+ {name:'read_file',desc:'Lê um arquivo de texto.',params:'{"path": string}'},
+ {name:'write_file',desc:'Cria/sobrescreve um arquivo de texto.',params:'{"path": string, "content": string}'},
+ {name:'list_files',desc:'Lista arquivos de uma pasta.',params:'{"path"?: string}'},
+ {name:'system_info',desc:'RAM, CPU, GPU, disco e modelo carregado.',params:'{}'},
+ {name:'download_gguf',desc:'Baixa um GGUF do Hugging Face (URL ou user/repo:arquivo.gguf).',params:'{"hf_id": string}'},
+ {name:'list_local_models',desc:'Lista os GGUF encontrados no aparelho.',params:'{}'},
+ {name:'load_model',desc:'Carrega um GGUF na RAM com otimização automática.',params:'{"path": string}'},
+ {name:'unload_model',desc:'Descarrega o modelo local da RAM.',params:'{}'},
+ {name:'benchmark_model',desc:'Mede o TPS real do modelo local.',params:'{"max_tokens"?: number}'},
+];
+const OPENAI_TOOLS=()=>TOOLS.filter(t=>settings.toolsEnabled[t.name]!==false).map(t=>({
+  type:'function',function:{name:t.name,description:t.desc.replace(/<[^>]+>/g,''),parameters:{type:'object',properties:{},additionalProperties:true}}
+}));
+function toolEnabled(n){return settings.toolsEnabled[n]!==false;}
+const DANGEROUS_RE=/\brm\s+(-[^\s]*f|--force)|\bmkfs\b|\bdd\s+if=|shutdown|reboot|poweroff|chmod\s+-R\s+777\s+\/|:\(\)\s*\{/i;
+
+async function backendTool(tool,args){
+  args=args||{};
+  if(state.transport==='native'){
+    const r=await nativeCall({action:'tool_execute',tool,args},180000);
+    if(r.kind==='tool_error')throw new Error(r.error||'erro na ferramenta');
+    return r.result;
+  }
+  if(state.transport==='http'){
+    const r=await httpJson('/api/tools/execute',{tool,args});
+    return r.result;
+  }
+  // static (navegador puro): só o que o browser consegue fazer
+  if(tool==='web_search')return staticWebSearch(args.query,args.count||6);
+  if(tool==='fetch_url'||tool==='http_get'){
+    const r=await fetch(args.url); const t=await r.text();
+    const clean=t.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+    return {url:args.url,text:clean.slice(0,9000)};
+  }
+  if(tool==='system_info')return {...state.sys,transport:'static'};
+  throw new Error('A ferramenta “'+tool+'” precisa do app Android ou do servidor do Colab — abra a célula do notebook para ativá-la.');
+}
+async function staticWebSearch(q,count){
+  try{
+    const r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1');
+    const j=await r.json();
+    const out=[];
+    if(j.AbstractText)out.push({title:j.Heading||'Resumo',url:j.AbstractURL||'',snippet:j.AbstractText});
+    (j.RelatedTopics||[]).slice(0,count).forEach(t=>{if(t.Text)out.push({title:t.FirstURL||'Resultado',url:t.FirstURL||'',snippet:t.Text});});
+    if(out.length)return{query:q,results:out.slice(0,count)};
+  }catch(e){}
+  return {query:q,results:[{title:'Abrir busca no DuckDuckGo',url:'https://duckduckgo.com/?q='+encodeURIComponent(q),snippet:'No navegador puro a busca completa roda no backend (Colab/APK).'}]};
+}
+
+/* ============================== chat principal ============================== */
+const logEl=$('#log'), chatInput=$('#chatInput');
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderMarkdown(el,text){
+  let htmlStr=esc(text);
+  htmlStr=htmlStr.replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>'<pre>'+c+'</pre>');
+  htmlStr=htmlStr.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  htmlStr=htmlStr.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  htmlStr=htmlStr.replace(/(https?:\/\/[^\s)]+|www\.[^\s)]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  el.innerHTML=htmlStr;
+}
+function addUserMsg(text){
+  const d=document.createElement('div');d.className='msg user';d.textContent=text;logEl.appendChild(d);scrollLog();return d;
+}
+function addAssistantMsg(){
+  const d=document.createElement('div');d.className='msg assistant';
+  d.innerHTML='<div class="who">'+icon('sparkles','sm')+'<span class="wname"></span></div><div class="body"></div>';
+  logEl.appendChild(d);scrollLog();return d;
+}
+function scrollLog(){requestAnimationFrame(()=>{logEl.scrollTop=logEl.scrollHeight;});}
+function actorName(){
+  const m=effectiveMode();
+  if(m==='local')return state.sys.loaded?('local · '+shortPath(state.sys.loaded)):'local';
+  const p=providerById(settings.providerId);return p?p.name:'provedor';
+}
+function shortPath(p){return String(p||'').split(/[\\/]/).pop();}
+function cleanToolMarkup(text){
+  return String(text||'')
+    .replace(/<tool[\s\S]*?<\/tool\s*>/gi,'')
+    .replace(/<bash[\s\S]*?<\/bash\s*>/gi,'')
+    .replace(/```tool[\s\S]*?```/g,'')
+    .replace(/```json\s*\{[\s\S]*?"tool"\s*:[\s\S]*?```/g,'')
+    .trim();
+}
+function parseTextToolCalls(text){
+  const calls=[]; const seen=new Set();
+  const push=(tool,args,raw)=>{
+    if(!tool||seen.has(raw))return; seen.add(raw);
+    calls.push({tool,args:typeof args==='string'?safeJson(args):(args||{}),raw});
+  };
+  let m;
+  const re1=/<tool\s+name=["']?([\w.-]+)["']?\s*>([\s\S]*?)<\/tool\s*>/gi;
+  while((m=re1.exec(text)))push(m[1],m[2].trim(),m[0]);
+  const re2=/<([\w.-]+)\s+name=["']?([\w.-]+)["']?\s*>([\s\S]*?)<\/\1\s*>/gi;
+  if(!calls.length)while((m=re2.exec(text))){if(m[1].toLowerCase()==='tool')continue;push(m[2],m[3].trim(),m[0]);}
+  const reBash=/<bash\s*>([\s\S]*?)<\/bash\s*>/gi;
+  if(!calls.length)while((m=reBash.exec(text)))push('run_command',{command:m[1].trim()},m[0]);
+  const reFence=/```(?:tool|json)?\s*\n?([\s\S]*?)```/g;
+  if(!calls.length)while((m=reFence.exec(text))){
+    const o=safeJson(m[1].trim()); if(!o)continue;
+    const tool=o.tool||o.name;
+    if(tool&&typeof tool==='string')push(tool,o.args||o.arguments||o.params||o.input||{},m[0]);
+  }
+  return calls;
+}
+function safeJson(s){try{return JSON.parse(s);}catch(e){return null;}}
+function convertOpenAItoolCalls(tcs){
+  return (tcs||[]).map(tc=>{
+    let args={}; try{args=JSON.parse(tc.function?.arguments||'{}');}catch(e){args={};}
+    return {tool:tc.function?.name,args,id:tc.id};
+  }).filter(c=>c.tool);
+}
+function addToolCard(tool,args,stateTxt,resultText,isErr){
+  const d=document.createElement('div');d.className='toolcard'+(isErr?' err':'');
+  const argsTxt=typeof args==='string'?args:JSON.stringify(args,null,1);
+  d.innerHTML='<div class="tc-head">'+(stateTxt==='run'?'<span class="spin"></span>':icon(isErr?'x':'check','sm'))+'<span class="tn">$ '+esc(tool)+'</span><span class="st">'+esc(stateTxt==='run'?'executando…':stateTxt)+'</span></div>'+
+    '<div class="tc-body"><span class="dim" style="color:#5f6b7d">args:</span> '+esc(argsTxt)+(resultText?'\n<span class="dim" style="color:#5f6b7d">resultado:</span> '+esc(resultText):'')+'</div>';
+  d.querySelector('.tc-head').onclick=()=>d.classList.toggle('open');
+  logEl.appendChild(d);scrollLog();return d;
+}
+function updateToolCard(card,st,result){
+  card.classList.toggle('err',st==='erro'); card.classList.toggle('ok',st==='ok');
+  const head=card.querySelector('.tc-head');
+  head.innerHTML=(st==='run'?'<span class="spin"></span>':icon(st==='erro'?'x':'check','sm'))+'<span class="tn">'+esc(card.querySelector('.tn')?.textContent||'')+'</span><span class="st">'+esc(st==='run'?'executando…':st)+'</span>';
+  if(result!==undefined){
+    const body=card.querySelector('.tc-body');
+    body.innerHTML=body.innerHTML+'\n<span style="color:#5f6b7d">resultado:</span> '+esc(typeof result==='string'?result:JSON.stringify(result,(k,v)=>v,1).slice(0,4000));
+  }
+  card.classList.add('open'); scrollLog();
+}
+function summarizeResult(res){
+  if(res==null)return '(sem saída)';
+  if(typeof res==='string')return res.slice(0,2000);
+  if(res.stdout!==undefined)return '$ '+(res.command||'')+'\n'+(res.stdout||res.stderr||'(sem saída)')+(res.exit_code?'\n[exit '+res.exit_code+']':'');
+  if(res.results)return res.results.map((r,i)=>(i+1)+'. '+r.title+'\n   '+r.url+'\n   '+(r.snippet||'')).join('\n\n');
+  if(res.models&&res.models.length&&res.models[0].name)return res.models.map(m=>m.name+' ('+(m.size_gb||0)+' GB)').join('\n');
+  if(res.tokens_per_second!==undefined)return 'TPS '+res.tokens_per_second+' · TTFT '+res.ttft_seconds+'s · '+res.tokens_approx+' tokens';
+  const s=JSON.stringify(res,null,1); return s.length>2500?s.slice(0,2500)+'…':s;
+}
+function confirmDialog(title,bodyHtml,yesLabel){
+  return new Promise(res=>{
+    $('#dlgTitle').textContent=title; $('#dlgBody').innerHTML=bodyHtml;
+    const scrim=$('#scrim'); scrim.classList.add('show');
+    const yes=$('#dlgYes'); yes.textContent=yesLabel||'Executar';
+    const done=v=>{scrim.classList.remove('show');yes.onclick=$('#dlgNo').onclick=null;res(v);};
+    yes.onclick=()=>done(true); $('#dlgNo').onclick=()=>done(false);
+  });
+}
+function effectiveMode(){
+  if(settings.mode==='local')return 'local';
+  if(settings.mode==='provider')return 'provider';
+  return state.sys.loaded?'local':'provider'; // auto
+}
+function buildMessages(){
+  const msgs=[{role:'system',content:buildSystemPrompt()}];
+  state.chat.slice(-16).forEach(m=>msgs.push(m));
+  return msgs;
+}
+function buildSystemPrompt(){
+  let s=settings.system||DEFAULT_SYSTEM;
+  if(Object.values(settings.toolsEnabled).some(v=>v===false)){
+    const on=TOOLS.filter(t=>toolEnabled(t.name)).map(t=>t.name).join(', ');
+    s+='\nFerramentas ATIVAS: '+on+'. Não use ferramentas desativadas.';
+  }
+  return s;
+}
+async function backendChat(messages,onToken){
+  const mode=effectiveMode();
+  if(mode==='local'){
+    const local={path:settings.localPath||state.sys.loaded||undefined,profile:settings.profile,
+      n_ctx:+settings.ctx,n_threads:+settings.threads||undefined,n_batch:+settings.batch,
+      type_k:settings.kv==='f16'?null:settings.kv,type_v:settings.kv==='f16'?null:settings.kv,
+      n_gpu_layers:+settings.gpuLayers,use_mmap:settings.mmap,use_mlock:settings.mlock,flash_attn:settings.flash};
+    if(state.transport==='native')return nativeStream({action:'chat',mode:'local',messages,local,temperature:+settings.temperature,top_p:+settings.topP,max_tokens:+settings.maxTokens},onToken);
+    if(state.transport==='http')return httpStreamChat({id:nid('s'),mode:'local',messages,local,temperature:+settings.temperature,top_p:+settings.topP,max_tokens:+settings.maxTokens},onToken);
+    throw new Error('Modelo local roda no app Android ou no Colab. Abra a célula do notebook (servidor) ou importe um GGUF no APK.');
+  }
+  const prov=providerById(settings.providerId);
+  if(!prov)throw new Error('Nenhum provedor selecionado. Abra a aba Provedores.');
+  const base=providerBase(prov), key=providerKey(prov);
+  const tools=toolEnabled('run_command')||Object.values(settings.toolsEnabled).some(v=>v!==false)?OPENAI_TOOLS():undefined;
+  if(state.transport==='native')return nativeStream({action:'chat',mode:'provider',messages,provider:{base,key,model:settings.modelId,proto:prov.proto},tools:tools&&tools.length?tools:undefined,temperature:+settings.temperature,top_p:+settings.topP,max_tokens:+settings.maxTokens},onToken);
+  if(state.transport==='http')return httpStreamChat({id:nid('s'),mode:'provider',messages,provider:{base,key,model:settings.modelId,proto:prov.proto},tools:tools&&tools.length?tools:undefined,temperature:+settings.temperature,top_p:+settings.topP,max_tokens:+settings.maxTokens},onToken);
+  return staticProviderChat(prov,messages,onToken);
+}
+async function executeToolUI(tool,args,card){
+  if(!toolEnabled(tool))throw new Error('Ferramenta desativada nas configurações: '+tool);
+  if(tool==='run_command'&&DANGEROUS_RE.test(String(args.command||''))){
+    const ok=await confirmDialog('Comando perigoso','<code>'+esc(args.command)+'</code><br><br>Este comando pode apagar ou alterar arquivos do sistema. Executar mesmo assim?','Executar');
+    if(!ok)throw new Error('Execução cancelada pelo usuário.');
+    args={...args,confirm:true};
+  }
+  const res=await backendTool(tool,args);
+  if(tool==='list_local_models'&&res.models)applyModels(res.models);
+  if(tool==='load_model')await refreshSystem();
+  return res;
+}
+function setGenerating(on){
+  state.generating=on;
+  $('#eqBars').classList.toggle('on',on);
+  const b=$('#sendBtn');
+  b.classList.toggle('stop',on);
+  b.innerHTML=icon(on?'stop':'send');
+  b.title=on?'Parar':'Enviar';
+}
+async function sendFlow(userText){
+  if(state.generating)return;
+  addUserMsg(userText);
+  state.chat.push({role:'user',content:userText});
+  setGenerating(true); state.cancelled=false;
+  let lastAssistant='';
+  try{
+    let context=buildMessages();
+    for(let step=0;step<5;step++){
+      const bubble=addAssistantMsg();
+      bubble.querySelector('.wname').textContent=actorName();
+      const bodyEl=bubble.querySelector('.body');
+      let raw='';
+      bodyEl.innerHTML='<span class="cursor"></span>';
+      const t0=performance.now(); let firstAt=null,chunkCount=0;
+      const res=await backendChat(context,txt=>{
+        if(state.cancelled)return;
+        if(!firstAt)firstAt=performance.now();
+        chunkCount++; raw+=txt;
+        bodyEl.textContent=raw;
+        const cur=$('#stTps b'); if(cur&&firstAt){const s=(performance.now()-firstAt)/1000; if(s>0.4)cur.textContent=(chunkCount/s).toFixed(1);}
+        scrollLog();
+      });
+      const content=res.content??raw;
+      const cleaned=cleanToolMarkup(content);
+      renderMarkdown(bodyEl,cleaned||'');
+      if(res.stats&&res.stats.tps){state.lastTps=res.stats.tps;$('#stTps b').textContent=(+res.stats.tps).toFixed(1);}
+      if(state.cancelled){bodyEl.innerHTML=esc(cleaned)+'<div class="mono" style="font-size:11px;color:var(--error);margin-top:6px">■ geração interrompida</div>';lastAssistant=cleaned;break;}
+      let calls=convertOpenAItoolCalls(res.tool_calls);
+      if(!calls.length)calls=parseTextToolCalls(content);
+      if(!calls.length){lastAssistant=cleaned;break;}
+      // anexa a resposta da IA ao contexto
+      if(res.tool_calls&&res.tool_calls.length){
+        context.push({role:'assistant',content:content||null,tool_calls:res.tool_calls});
+      }else{
+        context.push({role:'assistant',content});
+      }
+      let toolResultsText='';
+      for(const call of calls){
+        const card=addToolCard(call.tool,call.args,'run');
+        try{
+          const tres=await executeToolUI(call.tool,call.args||{},card);
+          const sum=summarizeResult(tres);
+          updateToolCard(card,'ok',tres);
+          toolResultsText+='\n[Resultado de '+call.tool+']\n'+sum+'\n';
+          if(res.tool_calls)context.push({role:'tool',tool_call_id:call.id||'',name:call.tool,content:typeof tres==='string'?tres:JSON.stringify(tres).slice(0,8000)});
+        }catch(e){
+          updateToolCard(card,'erro',e.message);
+          toolResultsText+='\n[Erro em '+call.tool+'] '+e.message+'\n';
+          if(res.tool_calls)context.push({role:'tool',tool_call_id:call.id||'',name:call.tool,content:'Erro: '+e.message});
+        }
+        if(state.cancelled)break;
+      }
+      lastAssistant=cleaned;
+      if(state.cancelled)break;
+      if(!res.tool_calls)context.push({role:'user',content:'[Resultados das ferramentas acima. Continue a tarefa usando esses dados reais e responda normalmente.]'+toolResultsText});
+      // próxima etapa gera nova bolha
+    }
+    if(lastAssistant)state.chat.push({role:'assistant',content:lastAssistant});
+  }catch(e){
+    addToolCard('erro',{},'erro',e.message).classList.add('open');
+    toast('⚠ '+e.message);
+  }finally{
+    setGenerating(false);
+    updateStatusStrip();
+  }
+}
+function stopGeneration(){
+  state.cancelled=true;
+  if(state.aborter)state.aborter.abort();
+  if(state.transport==='native'&&state.streamId)nativeSend({action:'chat_cancel',id:state.streamId});
+  if(state.transport==='http'&&state.streamId)fetch('/api/chat/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:state.streamId})}).catch(()=>{});
+}
+/* slash commands */
+async function handleSlash(text){
+  const m=text.match(/^\/(ajuda|help|pesquisar|search|exec|bash|modelo|model|provedores|providers|bench|benchmark|limpar|clear)(\s+([\s\S]*))?$/i);
+  if(!m)return false;
+  const cmd=m[1].toLowerCase(), arg=(m[3]||'').trim();
+  if(cmd==='ajuda'||cmd==='help'){
+    const d=addAssistantMsg();d.querySelector('.wname').textContent='comandos';
+    renderMarkdown(d.querySelector('.body'),
+      '**Comandos rápidos**\n`/pesquisar <tema>` — busca na internet\n`/exec <comando>` — roda no terminal\n`/bench` — benchmark do modelo local\n`/modelo` — aba de GGUF · `/provedores` — aba de provedores\n`/limpar` — limpa a conversa\n\nOu só peça em linguagem natural: “pesquise X e baixe o modelo Y” e a IA usa as ferramentas sozinha.');
+    return true;
+  }
+  if(cmd==='limpar'||cmd==='clear'){state.chat=[];logEl.innerHTML='';welcomeMsg();return true;}
+  if(cmd==='modelo'||cmd==='model'){showView('models');return true;}
+  if(cmd==='provedores'||cmd==='providers'){showView('providers');return true;}
+  if(cmd==='bench'||cmd==='benchmark'){showView('models');setTimeout(runBenchmark,350);return true;}
+  if(cmd==='pesquisar'||cmd==='search'){
+    if(!arg){toast('Uso: /pesquisar <tema>');return true;}
+    await runWebSearchUI(arg,true); return true;
+  }
+  if(cmd==='exec'||cmd==='bash'){
+    if(!arg){toast('Uso: /exec <comando>');return true;}
+    addUserMsg('$ '+arg);
+    const card=addToolCard('run_command',{command:arg},'run');
+    try{const r=await backendTool('run_command',{command:arg});updateToolCard(card,'ok',r);state.chat.push({role:'assistant',content:summarizeResult(r)});}
+    catch(e){updateToolCard(card,'erro',e.message);}
+    return true;
+  }
+  return false;
+}
+
+/* ============================== modelos / GGUF ============================== */
+function quantBadge(q){
+  const up=(q||'').toUpperCase();
+  const cls=up.startsWith('Q4')||up.startsWith('IQ')?'q4':up.startsWith('Q8')||up.startsWith('Q5')||up.startsWith('Q6')?'q8':up.startsWith('F')?'f16':'';
+  return '<span class="badge '+cls+'">'+esc(up||'GGUF')+'</span>';
+}
+function applyModels(models){
+  state.models=models||[];
+  settings.localModelsCache=state.models.map(m=>({name:m.name,path:m.path,size:m.size,size_gb:m.size_gb,quant:m.quant}));
+  save(); renderModels(); updateEstimate();
+}
+function renderModels(){
+  const box=$('#localModels');
+  $('#localListDesc').textContent=state.models.length
+    ? state.models.length+' modelo(s) encontrado(s). Toque em Carregar para otimizar e usar na RAM.'
+    : 'Nenhum .gguf encontrado. Baixe um acima ou arraste um arquivo.';
+  box.innerHTML=state.models.map((m,i)=>{
+    const loaded=state.sys.loaded&&state.sys.loaded===m.path;
+    return '<div class="mrow'+(loaded?' loaded':'')+'"><div class="micon">'+icon('cpu')+'</div>'+
+      '<div class="mi"><div class="mn">'+esc(m.name)+quantBadge(m.quant)+(loaded?'<span class="badge q4">NA RAM</span>':'')+'</div>'+
+      '<div class="mm">'+(m.size_gb??((m.size||0)/1073741824)).toFixed(2)+' GB · '+esc(m.path||'')+'</div></div>'+
+      (loaded?'<button class="btn tonal sm" data-bench="'+i+'">TPS</button>'
+             :'<button class="btn sm" data-load="'+i+'">Carregar</button>')+
+      (state.transport==='http'?'<button class="icon-btn" data-del="'+i+'" title="Excluir">'+icon('trash','sm')+'</button>':'')+
+      '</div>';
+  }).join('');
+  box.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>loadModel(state.models[+b.dataset.load]));
+  box.querySelectorAll('[data-bench]').forEach(b=>b.onclick=runBenchmark);
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    const m=state.models[+b.dataset.del];
+    if(!(await confirmDialog('Excluir modelo?','Apagar <code>'+esc(m.name)+'</code> do disco?','Excluir')))return;
+    try{await httpJson('/api/models/delete',{path:m.path});toast('Modelo excluído');refreshModels();await refreshSystem();}catch(e){toast('⚠ '+e.message);}
+  });
+}
+async function refreshModels(){
+  try{
+    if(state.transport==='native'){const r=await nativeCall({action:'list_local_models'},30000);if(r.models)applyModels(r.models);return;}
+    if(state.transport==='http'){const r=await httpJson('/api/models');applyModels(r.models||[]);return;}
+    applyModels(settings.localModelsCache||[]);
+  }catch(e){}
+}
+function optimizerSettings(){
+  return {profile:settings.profile,n_ctx:+settings.ctx,n_threads:+settings.threads||undefined,
+    n_batch:+settings.batch,n_ubatch:Math.min(+settings.batch,512),
+    type_k:settings.kv==='f16'?null:settings.kv,type_v:settings.kv==='f16'?null:settings.kv,
+    n_gpu_layers:+settings.gpuLayers,use_mmap:settings.mmap,use_mlock:settings.mlock,flash_attn:settings.flash};
+}
+async function loadModel(m){
+  if(!m)return;
+  toast('Carregando '+m.name+' com otimização…');
+  try{
+    let rec=null;
+    if(state.transport==='native'){
+      const r=await nativeCall({action:'load_model',path:m.path,profile:settings.profile,settings:optimizerSettings()},300000);
+      rec=r.settings;
+    }else if(state.transport==='http'){
+      const r=await httpJson('/api/models/load',{path:m.path,settings:optimizerSettings()});
+      rec=r.settings;
+    }else{
+      throw new Error('No navegador puro não há motor local. Use o APK ou a célula do Colab.');
+    }
+    settings.localPath=m.path; save();
+    state.sys.loaded=m.path;
+    if(rec){state.sys.ramFreeGB=rec.ram_free_gb;state.sys.ramTotalGB=rec.ram_total_gb;state.sys.cores=rec.cores;}
+    renderModels(); updateStatusStrip(); updateEstimate();
+    toast('✓ '+m.name+' na RAM · perfil '+((rec||{}).profile||settings.profile)+' · estimativa '+(((rec||{}).estimated_ram_gb)||'?')+' GB');
+    if(rec&&rec.notes)console.log('[otimizador]',rec.notes.join(' '));
+  }catch(e){toast('⚠ '+e.message);}
+}
+async function runBenchmark(){
+  $('#benchBtn').disabled=true;
+  try{
+    let r;
+    if(state.transport==='native'){const x=await nativeCall({action:'benchmark',max_tokens:48},180000);r=x.result;}
+    else if(state.transport==='http'){const x=await httpJson('/api/tools/execute',{tool:'benchmark_model',args:{max_tokens:48}});r=x.result;}
+    else throw new Error('Benchmark precisa do modelo local no app/Colab.');
+    $('#benchStats').style.display='flex';
+    $('#bsTps').textContent=r.tokens_per_second;
+    $('#bsTtft').textContent=r.ttft_seconds+'s';
+    $('#bsTok').textContent=r.tokens_approx;
+    state.lastTps=r.tokens_per_second; $('#stTps b').textContent=r.tokens_per_second;
+    toast('⚡ '+r.tokens_per_second+' tokens/s');
+  }catch(e){toast('⚠ '+e.message);}
+  finally{$('#benchBtn').disabled=false;}
+}
+function kvFactor(kv){return {'q4_0':.010,'q8_0':.022,'f16':.045}[kv]||.022;}
+function estimateFor(sizeGB){
+  const kv=sizeGB*kvFactor(settings.kv)*(+settings.ctx/1024);
+  return {kv,total:sizeGB+kv+0.4};
+}
+function updateEstimate(){
+  const m=state.models.find(x=>x.path===(settings.localPath||state.sys.loaded))||state.models[0];
+  const bar=$('#estBar'); if(!bar)return;
+  if(!m){bar.innerHTML='';$('#estText').textContent='Carregue um modelo para estimar (pesos + KV cache + runtime).';return;}
+  const sizeGB=m.size_gb??((m.size||0)/1073741824);
+  const est=estimateFor(sizeGB);
+  const free=state.sys.ramFreeGB||4;
+  const ratio=Math.min(est.total/Math.max(free,.1),1.4);
+  const segs=24, filled=Math.round(Math.min(ratio,1)*segs);
+  bar.innerHTML=Array.from({length:segs},(_,i)=>'<i class="'+(i<filled?('f'+(ratio>0.85?' hot':'')):'')+'"></i>').join('');
+  $('#estText').innerHTML='Modelo <b class="mono">'+esc(m.name)+'</b>: pesos '+sizeGB.toFixed(2)+' GB + KV ('+settings.ctx+' tok, '+settings.kv+') '+est.kv.toFixed(2)+' GB + runtime ≈ <b style="color:var(--primary)">'+est.total.toFixed(2)+' GB</b> de '+free.toFixed(1)+' GB livres '+(ratio>0.85?'· <span style="color:var(--error)">apertado — reduza o contexto</span>':'· confortável ✓');
+}
+/* download GGUF */
+function setDownloadUI(pct,text,done){
+  const bar=$('#dlProg'),fill=$('#dlFill'),tx=$('#dlText');
+  bar.classList.toggle('show',pct!==null); tx.classList.toggle('show',!!text);
+  if(pct!==null)fill.style.width=Math.max(0,Math.min(100,pct))+'%';
+  if(text)tx.textContent=text;
+  if(done)setTimeout(()=>{bar.classList.remove('show');tx.classList.remove('show');fill.style.width='0%';},3500);
+}
+async function startDownload(value){
+  const v=(value||'').trim(); if(!v)return;
+  setDownloadUI(0,'conectando…');
+  try{
+    if(state.transport==='native'){
+      const id=nid('dl');
+      await new Promise((resolve,reject)=>{
+        dlHandlers.set(id,{onProgress:p=>setDownloadUI(p.percent,'⬇ '+p.filename+' — '+p.percent+'%'),resolve,reject});
+        nativeSend({action:'download_gguf',id,url:v});
+        setTimeout(()=>{if(dlHandlers.has(id)){dlHandlers.delete(id);reject(new Error('download demorado — verifique a aba Modelos depois'));}},20*60*1000);
+      });
+    }else if(state.transport==='http'){
+      const r=await httpJson('/api/models/download',{url:v});
+      const did=r.download_id;
+      await new Promise((resolve,reject)=>{
+        const iv=setInterval(async()=>{
+          try{
+            const s=await httpJson('/api/models/download/status?id='+did);
+            const pct=s.total?Math.round(s.received/s.total*100):0;
+            setDownloadUI(pct,'⬇ '+s.filename+' — '+(s.received/1048576).toFixed(1)+' MB'+(s.total?' / '+(s.total/1048576).toFixed(1)+' MB':'')+' ('+pct+'%)');
+            if(s.state==='done'){clearInterval(iv);resolve(s);}
+            if(s.state==='error'){clearInterval(iv);reject(new Error(s.error||'falha no download'));}
+          }catch(e){clearInterval(iv);reject(e);}
+        },1200);
+      });
+    }else{
+      window.open(v.startsWith('http')?v:'https://huggingface.co/'+v.replace(':','/resolve/main/'),'_blank');
+      throw new Error('No navegador o arquivo abre em nova aba — para baixar/carregar aqui dentro use o Colab ou o APK.');
+    }
+    setDownloadUI(100,'✓ download concluído',true);
+    toast('✓ GGUF baixado'); refreshModels();
+  }catch(e){setDownloadUI(0,'⚠ '+e.message,true);toast('⚠ '+e.message);}
+}
+async function uploadGGUF(file){
+  if(!file)return;
+  const fake={name:file.name,path:file.name,size:file.size,size_gb:file.size/1073741824,quant:(file.name.match(/q\d_k_[ms]|q8_0|f16/i)||[''])[0]};
+  if(state.transport==='http'){
+    setDownloadUI(0,'⬆ enviando '+file.name+'…');
+    try{
+      const r=await fetch('/api/models/upload?filename='+encodeURIComponent(file.name),{method:'POST',body:file});
+      const j=await r.json();
+      setDownloadUI(100,'✓ enviado',true); applyModels([...state.models.filter(m=>m.path!==j.path),{name:file.name,path:j.path,size:j.size,size_gb:j.size/1073741824,quant:j.quant}]);
+      toast('✓ '+file.name+' importado — toque em Carregar');
+    }catch(e){setDownloadUI(0,'⚠ '+e.message,true);}
+  }else if(state.transport==='native'){
+    nativeSend({action:'pick_model'}); toast('Escolha o .gguf no seletor do Android');
+  }else{
+    applyModels([...(settings.localModelsCache||[]),fake]);
+    toast('ℹ No navegador o arquivo fica só nesta sessão. No Colab/APK ele é salvo e carregável.');
+  }
+}
+
+/* ============================== terminal ============================== */
+const termBody=$('#termBody'), termInput=$('#termInput');
+function termPrint(html,cls){
+  const d=document.createElement('div'); if(cls)d.className=cls; d.innerHTML=html;
+  termBody.appendChild(d); termBody.scrollTop=termBody.scrollHeight;
+}
+async function termRun(cmd){
+  termPrint('<span class="cmd">$</span> '+esc(cmd));
+  const cardless=true;
+  try{
+    const r=await backendTool('run_command',{command:cmd});
+    const out=(r.stdout||'')+(r.stderr?'\n'+r.stderr:'');
+    termPrint(esc(out||'(sem saída)').replace(/\n/g,'<br>'), r.exit_code?'bad':'');
+    if(r.exit_code)termPrint('[exit '+r.exit_code+']','dim');
+    return r;
+  }catch(e){termPrint('⚠ '+esc(e.message),'bad');return null;}
+}
+termInput.addEventListener('keydown',async e=>{
+  if(e.key==='Enter'){
+    const cmd=termInput.value.trim(); if(!cmd)return;
+    termInput.value=''; state.termHist.unshift(cmd); state.termIdx=-1;
+    if(DANGEROUS_RE.test(cmd)&&!(await confirmDialog('Comando perigoso','<code>'+esc(cmd)+'</code><br><br>Pode apagar/alterar arquivos. Executar?','Executar'))){termPrint('cancelado pelo usuário','dim');return;}
+    termRun(cmd);
+  }else if(e.key==='ArrowUp'){e.preventDefault();const h=state.termHist;if(h.length){state.termIdx=Math.min(state.termIdx+1,h.length-1);termInput.value=h[state.termIdx];}}
+  else if(e.key==='ArrowDown'){e.preventDefault();const h=state.termHist;state.termIdx=Math.max(state.termIdx-1,-1);termInput.value=state.termIdx<0?'':h[state.termIdx];}
+});
+const TERM_CHIPS=['ls -la','pwd','df -h','free -h','uname -a','nproc','ollama list','nvidia-smi'];
+$('#termChips').innerHTML=TERM_CHIPS.map(c=>'<button class="tchip" data-cmd="'+esc(c)+'">$ '+esc(c)+'</button>').join('');
+$('#termChips').querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>termRun(b.dataset.cmd));
+async function runWebSearchUI(q,intoChat){
+  const box=$('#webResults');
+  box.innerHTML='<p class="desc">🔍 buscando “'+esc(q)+'”…</p>';
+  try{
+    const r=await backendTool('web_search',{query:q,count:6});
+    const htmlStr=(r.results||[]).map(x=>'<a class="sresult" href="'+esc(x.url)+'" target="_blank" rel="noopener"><b>'+esc(x.title)+'</b><span class="u">'+esc(x.url)+'</span><span class="s">'+esc(x.snippet||'')+'</span></a>').join('')||'<p class="desc">Nenhum resultado.</p>';
+    box.innerHTML=htmlStr;
+    if(intoChat){
+      const d=addUserMsg('/pesquisar '+q);
+      const a=addAssistantMsg();a.querySelector('.wname').textContent='web_search';
+      a.querySelector('.body').innerHTML='<div style="display:flex;flex-direction:column;gap:6px">'+htmlStr+'</div>';
+      state.chat.push({role:'user',content:'Pesquise: '+q},{role:'assistant',content:'Resultados:\n'+(r.results||[]).map(x=>x.title+' — '+x.url).join('\n')});
+    }
+  }catch(e){box.innerHTML='<p class="desc" style="color:var(--error)">⚠ '+esc(e.message)+'</p>';}
+}
+
+/* ============================== provedores UI ============================== */
+function provMatches(p){
+  if(state.provFilter==='free'&&!(p.free||p.auth==='free'||p.auth==='local'))return false;
+  if(state.provFilter==='compat'&&!p.openaiCompat)return false;
+  if(state.provFilter==='local'&&!(p.auth==='local'||p.cat==='Local'))return false;
+  if(state.provFilter==='key'&&!providerKey(p))return false;
+  const q=state.provQuery.toLowerCase();
+  if(q&&!(p.name.toLowerCase().includes(q)||p.id.includes(q)||(p.match||[]).some(m=>m.includes(q))))return false;
+  return true;
+}
+function renderProviders(){
+  const list=allProviders().filter(provMatches);
+  $('#provCount').textContent=allProviders().length;
+  $('#provList').innerHTML=list.map(p=>{
+    const active=settings.providerId===p.id;
+    const tags=[p.cat,
+      p.free?'<span class="tag free">grátis</span>':'',
+      p.openaiCompat?'<span class="tag comp">OpenAI-compat</span>':'',
+      p.auth==='local'?'<span class="tag loc">local</span>':'',
+      p.auth==='oauth'?'<span class="tag">oauth</span>':'',
+      providerKey(p)?'<span class="tag free">chave salva</span>':''].filter(Boolean).join('');
+    const open=state.openProv.has(p.id);
+    return '<div class="pcard'+(active?' active':'')+(open?' open':'')+'" data-pid="'+esc(p.id)+'">'+
+      '<div class="phead" data-head="'+esc(p.id)+'">'+
+        '<div class="pava" style="background:'+avatarColor(p.id)+'">'+esc(initials(p.name))+'</div>'+
+        '<div class="pn"><b>'+esc(p.name)+(active?' <span class="badge q4">ATIVO</span>':'')+'</b><span>'+esc(p.site||'')+'</span><div class="ptags">'+tags+'</div></div>'+
+        icon(open?'x':'plus')+
+      '</div>'+
+      '<div class="pbody">'+
+        '<label>URL base (OpenAI-compatível)</label><input data-base="'+esc(p.id)+'" value="'+esc(providerBase(p))+'" placeholder="https://api.exemplo.com/v1">'+
+        '<label>Chave de API</label><input type="password" data-key="'+esc(p.id)+'" value="'+esc(providerKey(p))+'" placeholder="'+(p.auth==='local'?'local (geralmente sem chave)':p.auth==='oauth'?'token OAuth/pessoal':'sk-…')+'" autocomplete="off">'+
+        '<div class="prow">'+
+          '<button class="btn sm" data-use="'+esc(p.id)+'">'+(active?'✓ Em uso':'Usar no chat')+'</button>'+
+          '<button class="btn tonal sm" data-test="'+esc(p.id)+'">Testar conexão</button>'+
+          '<button class="btn ghost sm" data-models="'+esc(p.id)+'">Buscar modelos</button>'+
+          (p.site?'<a class="btn ghost sm" style="text-decoration:none" href="https://'+esc(p.site)+'" target="_blank" rel="noopener">Site ↗</a>':'')+
+        '</div>'+
+        '<div class="pstatus" data-status="'+esc(p.id)+'"></div>'+
+        '<div class="mchips" data-mlist="'+esc(p.id)+'">'+(state.provModelsCache[p.id]||[]).map(m=>'<button class="mchip" data-pickmodel="'+esc(m)+'" data-pid2="'+esc(p.id)+'">'+esc(m)+'</button>').join('')+'</div>'+
+      '</div></div>';
+  }).join('')||'<p class="hint">Nenhum provedor encontrado.</p>';
+  const listEl=$('#provList');
+  listEl.querySelectorAll('[data-head]').forEach(h=>h.onclick=()=>{
+    const id=h.dataset.head; state.openProv[state.openProv.has(id)?'delete':'add'](id); renderProviders();
+  });
+  listEl.querySelectorAll('[data-base]').forEach(inp=>inp.onchange=()=>{settings.customBase[inp.dataset.base]=inp.value.trim();save();toast('URL salva');});
+  listEl.querySelectorAll('[data-key]').forEach(inp=>inp.onchange=()=>{settings.keys[inp.dataset.key]=inp.value.trim();save();renderProviders();});
+  listEl.querySelectorAll('[data-use]').forEach(b=>b.onclick=e=>{e.stopPropagation();useProvider(b.dataset.use);});
+  listEl.querySelectorAll('[data-test]').forEach(b=>b.onclick=e=>{e.stopPropagation();testProvider(b.dataset.test,false);});
+  listEl.querySelectorAll('[data-models]').forEach(b=>b.onclick=e=>{e.stopPropagation();testProvider(b.dataset.models,true);});
+  listEl.querySelectorAll('[data-pickmodel]').forEach(b=>b.onclick=()=>{settings.providerId=b.dataset.pid2;settings.modelId=b.dataset.pickmodel;settings.mode='provider';save();syncSettingsUI();updateStatusStrip();toast('Modelo: '+b.dataset.pickmodel);showView('chat');});
+}
+function setProvStatus(id,cls,txt){
+  const el=document.querySelector('[data-status="'+CSS.escape(id)+'"]');
+  if(el){el.className='pstatus '+cls;el.textContent=txt;}
+}
+async function providerCallAPI(pid,fetchModels){
+  const p=providerById(pid); if(!p)throw new Error('provedor não encontrado');
+  const base=providerBase(p); if(!base)throw new Error('sem URL base — preencha no campo acima');
+  const key=providerKey(p);
+  if(state.transport==='native'){
+    const r=await nativeCall({action:fetchModels?'provider_models':'provider_test',base,key,proto:p.proto},40000);
+    if(!r.ok)throw new Error(r.error||'falha na requisição');
+    return r;
+  }
+  if(state.transport==='http'){
+    return httpJson(fetchModels?'/api/providers/models':'/api/providers/test',{base,key,proto:p.proto});
+  }
+  const headers={}; if(key){if(base.includes('anthropic.com')||p.proto==='anthropic'){headers['x-api-key']=key;headers['anthropic-version']='2023-06-01';}else headers['Authorization']='Bearer '+key;}
+  const r=await fetch(base.replace(/\/+$/,'')+'/models',{headers});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json(); const ids=(j.data||[]).map(m=>m.id).filter(Boolean);
+  return {ok:true,ms:0,count:ids.length,models:ids};
+}
+async function testProvider(pid,fetchModels){
+  setProvStatus(pid,'','testando…');
+  try{
+    const r=await providerCallAPI(pid,fetchModels);
+    setProvStatus(pid,'ok','✓ conectado em '+(r.ms||0)+' ms · '+r.count+' modelos');
+    if(fetchModels&&r.models){
+      state.provModelsCache[pid]=r.models.slice(0,120);
+      const box=document.querySelector('[data-mlist="'+CSS.escape(pid)+'"]');
+      if(box)box.innerHTML=r.models.slice(0,120).map(m=>'<button class="mchip" data-pickmodel="'+esc(m)+'" data-pid2="'+esc(pid)+'">'+esc(m)+'</button>').join('');
+      $('#provList').querySelectorAll('[data-pickmodel]').forEach(b=>b.onclick=()=>{settings.providerId=b.dataset.pid2;settings.modelId=b.dataset.pickmodel;settings.mode='provider';save();syncSettingsUI();updateStatusStrip();toast('Modelo: '+b.dataset.pickmodel);showView('chat');});
+    }
+    toast('✓ Provedor respondeu');
+  }catch(e){setProvStatus(pid,'bad','⚠ '+e.message);toast('⚠ '+e.message);}
+}
+function useProvider(pid){
+  settings.providerId=pid; settings.mode='provider'; save();
+  const p=providerById(pid);
+  const found=(state.provModelsCache[pid]||[])[0];
+  if(found&&settings.modelId&&!settings.modelId.includes(found.split('/')[0]))settings.modelId=found;
+  syncSettingsUI(); renderProviders(); updateStatusStrip();
+  toast('Provedor ativo: '+(p?p.name:pid));
+}
+function renderDetectResults(){
+  const q=$('#detectInput').value;
+  const box=$('#detectResults');
+  if(!q.trim()){box.innerHTML='';return;}
+  const res=detectProvider(q);
+  box.innerHTML=res.length?res.map(r=>'<button class="mchip" data-detect="'+esc(r.p.id)+'">🎯 '+esc(r.p.name)+' <span style="opacity:.65">'+r.score+'%</span></button>').join('')
+    :'<span class="desc">Nenhum provedor casou — use “Adicionar provedor personalizado”.</span>';
+  box.querySelectorAll('[data-detect]').forEach(b=>b.onclick=()=>{
+    settings.providerId=b.dataset.detect; settings.mode='provider'; settings.modelId=q.trim(); save();
+    state.openProv.add(b.dataset.detect);
+    syncSettingsUI(); renderProviders(); updateStatusStrip();
+    toast('✓ '+providerById(b.dataset.detect).name+' detectado e aplicado');
+    showView('chat');
+  });
+}
+
+/* ============================== status / sistema ============================== */
+function renderRamBar(){
+  const total=state.sys.ramTotalGB, free=state.sys.ramFreeGB;
+  const bar=$('#ramBar');
+  if(total&&free!==null&&free!==undefined){
+    const usedRatio=Math.max(0,Math.min(1,1-free/total)); const segs=16,filled=Math.round(usedRatio*segs);
+    bar.innerHTML=Array.from({length:segs},(_,i)=>'<i class="'+(i<filled?('f'+(usedRatio>.85?' hot':'')):'')+'"></i>').join('');
+    $('#ramTxt').textContent=free.toFixed(1)+'/'+total.toFixed(0)+' GB';
+  }else{bar.innerHTML=Array.from({length:16},()=>'<i></i>').join('');$('#ramTxt').textContent='—';}
+}
+function updateStatusStrip(){
+  const mode=effectiveMode();
+  $('#liveDot').classList.toggle('off',state.transport==='static');
+  $('#stMode').innerHTML=state.transport==='static'?'navegador':state.transport==='native'?'APK':state.transport==='http'?'Colab':'…';
+  if(mode==='local'){$('#stModel').innerHTML='local · <b>'+esc(shortPath(state.sys.loaded||settings.localPath||'nenhum'))+'</b>';}
+  else{const p=providerById(settings.providerId);$('#stModel').innerHTML='<b>'+esc(p?p.name:'—')+'</b> · '+esc(settings.modelId||'');}
+  $('#stCtx').innerHTML='ctx <b>'+(mode==='local'?settings.ctx:'—')+'</b>';
+  $('#stTps').innerHTML='TPS <b>'+(+state.lastTps||0).toFixed(1)+'</b>';
+  const anyTool=TOOLS.some(t=>toolEnabled(t.name));
+  $('#stTools').innerHTML='ferramentas <b>'+(anyTool?'on':'off')+'</b>';
+  const p=providerById(settings.providerId);
+  $('#headSub').textContent=mode==='local'
+    ? 'local · '+(state.sys.loaded?shortPath(state.sys.loaded):'nenhum GGUF carregado')
+    : (p?p.name:'sem provedor')+' · '+(settings.modelId||'sem modelo');
+  renderRamBar();
+}
+async function refreshSystem(){
+  try{
+    if(state.transport==='native'){
+      const r=await nativeCall({action:'system_info'},20000);
+      const s=r.result||{};
+      state.sys.cores=s.cpu_count||state.sys.cores; state.sys.ramTotalGB=s.ram_total_gb||null; state.sys.ramFreeGB=s.ram_free_gb||null;
+      if(s.model_loaded)state.sys.loaded=s.model_loaded;
+    }else if(state.transport==='http'){
+      const s=await httpJson('/api/system');
+      state.sys.cores=s.cpu_count; state.sys.ramTotalGB=s.ram_total_gb; state.sys.ramFreeGB=s.ram_free_gb; state.sys.gpu=s.gpu; state.sys.loaded=s.model_loaded;
+      $('#sysInfoCard').textContent='CPU '+s.cpu_count+' núcleos · RAM '+s.ram_total_gb+' GB ('+s.ram_free_gb+' livres)'+(s.gpu?' · GPU '+s.gpu.name+' '+s.gpu.vram_mb+' MiB':' · sem GPU')+' · disco livre '+s.disk_free_gb+' GB · llama.cpp '+(s.has_llama_cpp?'✓':'✗ (pip install llama-cpp-python)')+' · workspace '+s.workspace;
+      $('#termTitle').textContent='studio@colab — '+(s.gpu?'gpu':'cpu');
+    }else{
+      state.sys.ramTotalGB=navigator.deviceMemory||null;
+      $('#sysInfoCard').textContent='modo navegador · núcleos '+state.sys.cores+(navigator.deviceMemory?' · RAM aprox. '+navigator.deviceMemory+' GB':'');
+    }
+  }catch(e){}
+  const maxT=$('#optThreads'); if(maxT)maxT.max=Math.min(16,Math.max(4,state.sys.cores||4));
+  updateStatusStrip(); updateEstimate();
+}
+function toast(msg){
+  const s=$('#snack'); s.textContent=msg; s.classList.add('show');
+  clearTimeout(s._t); s._t=setTimeout(()=>s.classList.remove('show'),3400);
+}
+
+/* ============================== tema Material 3 Expressive ============================== */
+const SEEDS=[
+ {n:'Íris',h:262,s:85},{n:'Azul',h:213,s:92},{n:'Menta',h:158,s:72},
+ {n:'Coral',h:14,s:95},{n:'Âmbar',h:38,s:96},{n:'Rosa',h:325,s:88}];
+function hsl(h,s,l,a){return a===undefined?`hsl(${h} ${s}% ${l}%)`:`hsl(${h} ${s}% ${l}% / ${a})`;}
+function applyTheme(){
+  const sd=SEEDS[settings.seed]||SEEDS[0], {h,s}=sd, d=settings.dark, r=document.documentElement.style;
+  const set=(k,v)=>r.setProperty(k,v);
+  if(d){
+    set('--primary',hsl(h,Math.min(s,90),80)); set('--on-primary',hsl(h,70,22));
+    set('--primary-container',hsl(h,55,32)); set('--on-primary-container',hsl(h,80,92));
+    set('--secondary-container',hsl(h,22,26)); set('--on-secondary-container',hsl(h,35,90));
+    set('--tertiary',hsl((h+45)%360,80,82)); set('--tertiary-container',hsl((h+45)%360,35,30));
+    set('--surface',hsl(h,12,8)); set('--surface-low',hsl(h,10,12)); set('--surface-mid',hsl(h,9,17));
+    set('--surface-high',hsl(h,9,22)); set('--surface-highest',hsl(h,9,28));
+    set('--on-surface',hsl(h,18,92)); set('--on-surface-var',hsl(h,12,74));
+    set('--outline',hsl(h,10,58)); set('--outline-var',hsl(h,10,30));
+    set('--error',hsl(4,85,82)); set('--error-container',hsl(4,55,38));
+  }else{
+    set('--primary',hsl(h,72,42)); set('--on-primary','#ffffff');
+    set('--primary-container',hsl(h,85,88)); set('--on-primary-container',hsl(h,65,24));
+    set('--secondary-container',hsl(h,45,90)); set('--on-secondary-container',hsl(h,30,26));
+    set('--tertiary',hsl((h+45)%360,60,62)); set('--tertiary-container',hsl((h+45)%360,75,88));
+    set('--surface',hsl(h,35,97)); set('--surface-low',hsl(h,32,94)); set('--surface-mid',hsl(h,28,90));
+    set('--surface-high',hsl(h,24,86)); set('--surface-highest',hsl(h,20,80));
+    set('--on-surface',hsl(h,18,14)); set('--on-surface-var',hsl(h,12,36));
+    set('--outline',hsl(h,10,46)); set('--outline-var',hsl(h,14,76));
+    set('--error',hsl(4,75,45)); set('--error-container',hsl(4,80,88));
+  }
+  $('#metaTheme').setAttribute('content',settings.dark?hsl(h,15,9):hsl(h,40,95));
+  $('#seeds').innerHTML=SEEDS.map((x,i)=>'<button class="seed'+(i===settings.seed?' on':'')+'" data-seed="'+i+'" title="'+x.n+'" style="background:linear-gradient(135deg,'+hsl(x.h,x.s,72)+','+hsl((x.h+50)%360,x.s,45)+')"></button>').join('');
+  $('#seeds').querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>{settings.seed=+b.dataset.seed;save();applyTheme();});
+  $('#swDark').classList.toggle('on',settings.dark);
+  $('#themeBtn').innerHTML=icon(settings.dark?'sun':'moon');
+}
+
+/* ============================== ferramentas UI ============================== */
+function renderToolsList(){
+  $('#toolsList').innerHTML=TOOLS.map(t=>
+    '<div class="tooldef"><div style="flex:1"><span class="tn2">'+esc(t.name)+'</span><div class="td2">'+t.desc+'<br><code>'+esc(t.params)+'</code></div></div>'+
+    '<div class="sw'+(toolEnabled(t.name)?' on':'')+'" data-toolsw="'+esc(t.name)+'"></div></div>').join('');
+  $('#toolsList').querySelectorAll('[data-toolsw]').forEach(sw=>sw.onclick=()=>{
+    settings.toolsEnabled[sw.dataset.toolsw]=!toolEnabled(sw.dataset.toolsw); save(); renderToolsList(); updateStatusStrip();
+  });
+  $('#swTools').classList.toggle('on',TOOLS.some(t=>toolEnabled(t.name)));
+}
+function welcomeMsg(){
+  const d=document.createElement('div'); d.className='welcome';
+  d.innerHTML='<h3>Terminal de IA completo ✦</h3><p>Modele local <b>GGUF otimizado na RAM</b> (maior TPS, menor consumo), <b>200+ provedores</b> com autodeteção pelo ID do modelo, <b>comandos reais</b> e <b>pesquisa na internet</b> — tudo pelas ferramentas que a própria IA executa.</p>'+
+  '<div class="grid">'+
+  '<button class="qchip" data-q="models">'+icon('cpu')+'<span>Importar GGUF<small>upload, URL ou Hugging Face</small></span></button>'+
+  '<button class="qchip" data-q="providers">'+icon('cloud')+'<span>Conectar provedor<small>cole o ID do modelo e detecte</small></span></button>'+
+  '<button class="qchip" data-q="search">'+icon('globe')+'<span>Pesquisar na web<small>ex.: novidades sobre llama.cpp</small></span></button>'+
+  '<button class="qchip" data-q="bench">'+icon('bolt')+'<span>Benchmark de TPS<small>mede a velocidade do modelo local</small></span></button>'+
+  '</div>';
+  logEl.appendChild(d);
+  d.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+    const q=b.dataset.q;
+    if(q==='models')showView('models');
+    else if(q==='providers')showView('providers');
+    else if(q==='bench'){showView('models');runBenchmark();}
+    else if(q==='search')sendFlow('Pesquise na internet as novidades mais recentes sobre llama.cpp e rode benchmarks de modelos GGUF, e resuma o que encontrar.');
+  });
+}
+
+/* ============================== navegação / eventos ============================== */
+function showView(name){
+  $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+  $$('.navb').forEach(b=>b.classList.toggle('on',b.dataset.view===name));
+  if(name==='models'){refreshModels();refreshSystem();}
+  if(name==='providers')renderProviders();
+  if(name==='terminal'&&!termBody.children.length)termPrint('<span class="dim">Colab AI Studio terminal — digite um comando ou toque num atalho.</span>\n<span class="dim">No Colab você tem a VM inteira; no APK, comandos seguros do Android.</span>');
+}
+$$('.navb').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+$('#gearBtn').onclick=()=>showView('settings');
+$('#paletteBtn').onclick=()=>showView('settings');
+$('#themeBtn').onclick=()=>{settings.dark=!settings.dark;save();applyTheme();};
+
+const QUICK=[
+ {i:'bolt',t:'Benchmark TPS',fn:()=>{showView('models');runBenchmark();}},
+ {i:'globe',t:'Pesquisar web',fn:()=>{const q=prompt('O que pesquisar?');if(q)runWebSearchUI(q,true);}},
+ {i:'terminal',t:'Executar comando',fn:()=>showView('terminal')},
+ {i:'upload',t:'Importar GGUF',fn:()=>showView('models')},
+ {i:'cloud',t:'Provedores',fn:()=>showView('providers')},
+ {i:'sparkles',t:'O que você sabe fazer?',fn:()=>sendFlow('O que você sabe fazer? Liste suas ferramentas e como posso usá-las.')},
+];
+/* prompt() pode não existir em WebView antiga — fallback p/ terminal */
+$('#quickRow').innerHTML=QUICK.map((q,i)=>'<button class="fchip" data-qi="'+i+'">'+icon(q.i,'sm')+esc(q.t)+'</button>').join('');
+$('#quickRow').querySelectorAll('[data-qi]').forEach(b=>b.onclick=()=>QUICK[+b.dataset.qi].fn());
+
+chatInput.addEventListener('input',()=>{chatInput.style.height='auto';chatInput.style.height=Math.min(chatInput.scrollHeight,110)+'px';});
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitChat();}});
+$('#sendBtn').onclick=()=>{if(state.generating){stopGeneration();}else submitChat();};
+async function submitChat(){
+  const t=chatInput.value.trim(); if(!t)return;
+  chatInput.value=''; chatInput.style.height='auto';
+  if(await handleSlash(t))return;
+  sendFlow(t);
+}
+$('#attachBtn').onclick=()=>showView('models');
+$('#slashBtn').onclick=()=>{chatInput.value='/ajuda';submitChat();};
+
+/* dropzone + upload */
+const dz=$('#dropzone');
+dz.onclick=()=>$('#ggufFile').click();
+$('#ggufFile').onchange=e=>{uploadGGUF(e.target.files[0]);e.target.value='';};
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)uploadGGUF(f);});
+$('#hfBtn').onclick=()=>startDownload($('#hfInput').value);
+$('#refreshModelsBtn').onclick=()=>{refreshModels();refreshSystem();updateEstimate();};
+$('#unloadBtn').onclick=async()=>{
+  try{
+    if(state.transport==='native')await nativeCall({action:'unload_model'});
+    else if(state.transport==='http')await httpJson('/api/models/unload',{});
+    else throw new Error('Nada carregado no navegador.');
+    state.sys.loaded=null; settings.localPath=''; save(); renderModels(); updateStatusStrip(); toast('Modelo descarregado da RAM');
+  }catch(e){toast('⚠ '+e.message);}
+};
+$('#benchBtn').onclick=runBenchmark;
+$('#applyOptBtn').onclick=async()=>{
+  const m=state.models.find(x=>x.path===(settings.localPath||state.sys.loaded));
+  if(m)loadModel(m); else toast('Carregue um modelo primeiro');
+};
+/* otimizador UI */
+function rangeFill(el){const p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%');}
+function syncOptimizerUI(){
+  $$('#profileSeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===settings.profile));
+  const ctx=$('#optCtx'),th=$('#optThreads'),gpu=$('#optGpu');
+  ctx.value=settings.ctx; th.value=settings.threads||state.sys.cores; gpu.value=settings.gpuLayers;
+  $('#optCtxV').textContent=settings.ctx; $('#optThreadsV').textContent=(settings.threads||state.sys.cores)+' núcleos';
+  $('#optGpuV').textContent=settings.gpuLayers===999?'todas':settings.gpuLayers;
+  $('#optBatch').value=String(settings.batch); $('#optKv').value=settings.kv;
+  $('#swMmap').classList.toggle('on',settings.mmap); $('#swMlock').classList.toggle('on',settings.mlock); $('#swFlash').classList.toggle('on',settings.flash);
+  [ctx,th,gpu].forEach(rangeFill); updateEstimate();
+}
+$$('#profileSeg button').forEach(b=>b.onclick=()=>{
+  settings.profile=b.dataset.p;
+  if(settings.profile==='ultraleve'){settings.ctx=1024;settings.kv='q4_0';settings.batch=256;}
+  if(settings.profile==='turbo'){settings.ctx=2048;settings.kv='q4_0';settings.batch=512;}
+  if(settings.profile==='equilibrado'){settings.ctx=4096;settings.kv='q8_0';settings.batch=512;}
+  if(settings.profile==='qualidade'){settings.ctx=8192;settings.kv='q8_0';settings.batch=256;}
+  save();syncOptimizerUI();
+});
+$('#optCtx').oninput=e=>{settings.ctx=+e.target.value;save();syncOptimizerUI();};
+$('#optThreads').oninput=e=>{settings.threads=+e.target.value;save();syncOptimizerUI();};
+$('#optGpu').oninput=e=>{settings.gpuLayers=+e.target.value;save();syncOptimizerUI();};
+$('#optBatch').onchange=e=>{settings.batch=+e.target.value;save();};
+$('#optKv').onchange=e=>{settings.kv=e.target.value;save();updateEstimate();};
+$('#swMmap').onclick=()=>{settings.mmap=!settings.mmap;save();syncOptimizerUI();};
+$('#swMlock').onclick=()=>{settings.mlock=!settings.mlock;save();syncOptimizerUI();};
+$('#swFlash').onclick=()=>{settings.flash=!settings.flash;save();syncOptimizerUI();};
+
+/* provedores UI eventos */
+$('#provSearch').addEventListener('input',e=>{state.provQuery=e.target.value;renderProviders();});
+$$('#provFilters .pf').forEach(b=>b.onclick=()=>{state.provFilter=b.dataset.f;$$('#provFilters .pf').forEach(x=>x.classList.toggle('on',x===b));renderProviders();});
+$('#detectInput').addEventListener('input',renderDetectResults);
+$('#detectInput').addEventListener('keydown',e=>{if(e.key==='Enter')renderDetectResults();});
+$('#detectBtn').onclick=renderDetectResults;
+$('#custAdd').onclick=()=>{
+  const name=$('#custName').value.trim(), base=$('#custBase').value.trim(), key=$('#custKey').value.trim();
+  if(!name||!base){toast('Informe nome e URL base');return;}
+  const id='custom-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  settings.customProviders.unshift({id,name,base,auth:key?'apiKey':'free',free:!key,proto:'openai',cat:'Personalizados',match:[name.toLowerCase()],site:base.replace(/^https?:\/\//,'').split('/')[0],openaiCompat:true});
+  settings.customBase[id]=base; if(key)settings.keys[id]=key;
+  settings.providerId=id; save(); renderProviders(); updateStatusStrip();
+  toast('✓ Provedor “'+name+'” adicionado e ativo'); $('#custName').value=$('#custBase').value=$('#custKey').value='';
+};
+/* terminal web */
+$('#webBtn').onclick=()=>{const q=$('#webQ').value.trim();if(q)runWebSearchUI(q,false);};
+$('#webQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('#webBtn').click();});
+$('#copyPromptBtn').onclick=async()=>{
+  try{await navigator.clipboard.writeText(buildSystemPrompt());toast('✓ Prompt copiado');}
+  catch(e){toast('Não foi possível copiar automaticamente');}
+};
+/* ajustes */
+function syncSettingsUI(){
+  $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===settings.mode));
+  $('#setModelId').value=settings.modelId||'';
+  $('#setTemp').value=settings.temperature; $('#setTempV').textContent=(+settings.temperature).toFixed(2);
+  $('#setTopP').value=settings.topP; $('#setTopPV').textContent=(+settings.topP).toFixed(2);
+  $('#setMaxTok').value=String(settings.maxTokens);
+  $('#setSystem').value=settings.system||DEFAULT_SYSTEM;
+  ['setTemp','setTopP'].forEach(id=>rangeFill(document.getElementById(id)));
+  renderToolsList();
+}
+$$('#modeSeg button').forEach(b=>b.onclick=()=>{settings.mode=b.dataset.m;save();syncSettingsUI();updateStatusStrip();});
+$('#setModelId').onchange=e=>{settings.modelId=e.target.value.trim();save();updateStatusStrip();
+  const det=detectProvider(settings.modelId); if(det.length&&det[0].score>=75){settings.providerId=det[0].p.id;settings.mode='provider';save();toast('✓ Detectado: '+det[0].p.name);syncSettingsUI();updateStatusStrip();}};
+$('#setTemp').oninput=e=>{settings.temperature=+e.target.value;save();syncSettingsUI();};
+$('#setTopP').oninput=e=>{settings.topP=+e.target.value;save();syncSettingsUI();};
+$('#setMaxTok').onchange=e=>{settings.maxTokens=+e.target.value;save();};
+$('#setSystem').onchange=e=>{settings.system=e.target.value;save();};
+$('#swDark').onclick=()=>{settings.dark=!settings.dark;save();applyTheme();};
+$('#swTools').onclick=()=>{const allOn=TOOLS.some(t=>toolEnabled(t.name));TOOLS.forEach(t=>settings.toolsEnabled[t.name]=!allOn);save();renderToolsList();updateStatusStrip();};
+$('#exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(settings,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='colab-ai-studio-config.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  try{const j=JSON.parse(await f.text()); settings={...DEFAULTS,...j}; save(); applyTheme(); syncSettingsUI(); syncOptimizerUI(); renderProviders(); updateStatusStrip(); toast('✓ Configuração importada');}
+  catch(err){toast('⚠ JSON inválido');}
+  e.target.value='';
+};
+$('#wipeKeysBtn').onclick=async()=>{
+  if(!(await confirmDialog('Apagar chaves?','Todas as chaves de API salvas serão removidas deste aparelho.','Apagar')))return;
+  settings.keys={}; save(); renderProviders(); toast('Chaves apagadas');
+};
+
+/* relógio do terminal */
+setInterval(()=>{const el=$('#termClock');if(el)el.textContent=new Date().toLocaleTimeString('pt-BR');},1000);
+
+/* ============================== init ============================== */
+(async function init(){
+  applyTheme();
+  welcomeMsg();
+  syncSettingsUI();
+  syncOptimizerUI();
+  renderProviders();
+  renderToolsList();
+  updateStatusStrip();
+  await detectTransport();
+  $('#optThreads').max=Math.min(16,Math.max(4,(navigator.hardwareConcurrency||4)));
+  applyModels(settings.localModelsCache||[]);
+  await refreshSystem();
+  await refreshModels();
+  await refreshSystem();
+  updateStatusStrip();
+  if(state.transport==='static'){
+    termPrint('<span class="dim">modo navegador puro — provedores funcionam; modelo local e terminal precisam do Colab/APK.</span>');
+  }
+  setInterval(()=>{if(!state.generating)refreshSystem();},15000);
+})();
 </script>
 </body>
 </html>

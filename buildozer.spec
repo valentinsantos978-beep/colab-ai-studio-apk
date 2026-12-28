@@ -1,4 +1,3 @@
-
 [app]
 title = Colab AI Studio
 package.name = colab_ai_studio
@@ -7,7 +6,7 @@ source.dir = .
 source.include_exts = py,html,css,js,png,jpg,gguf,so
 source.include_patterns = assets/web/*, pylolm_libs/*.so
 
-version = 0.1.0
+version = 2.0.0
 requirements = python3,kivy,pylolm,pyjnius,android,openssl,requests,plyer
 
 orientation = portrait
